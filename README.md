@@ -20,7 +20,7 @@ Réalisé en PHP natif (sans framework) avec MySQL.
 |---|---|
 | Back-end | PHP 7.4+ (PDO, requêtes préparées, sessions) |
 | Base de données | MySQL 5.7+ ou MariaDB 10.4+ |
-| Front-end | HTML, CSS, JavaScript |
+| Front-end | HTML, CSS (design tokens, couches `@layer`), JavaScript, sans framework ni CDN |
 
 ## Installation
 
@@ -132,15 +132,28 @@ Les contrôles s'appuient sur le HTML actuel (classes `match-card`, `cart-item`,
 
 ```
 config/          réglages du site et connexion à la base (variables d'environnement)
-includes/        en-tête et pied de page communs
+src/             fonctions d'affichage : e(), url(), asset(), render()
+templates/       gabarits : partials/ (en-tête, pied de page) et components/ (icon()…)
 admin/           tableau de bord administrateur
-assets/          CSS et JavaScript
+assets/css/      tokens.css (design tokens), base.css (polices, typographie), style.css (ancienne feuille)
+assets/fonts/    polices auto-hébergées en woff2, avec leurs licences
+assets/icons/    sprite SVG des icônes, avec sa licence
+assets/js/       JavaScript
 *.php            une page par écran : matchs, panier, commande…
 database.sql     schéma et données de démonstration
 tests/           test de bout en bout (curl)
 .github/         intégration continue (GitHub Actions)
 .htaccess        règles Apache (accès interdits, cache, compression)
 ```
+
+## Crédits
+
+- Polices sous licence SIL Open Font License 1.1, en woff2 issus de [Fontsource](https://fontsource.org) :
+  - [Reem Kufi](https://github.com/aliftype/reem-kufi) (titres) ;
+  - [IBM Plex Sans et IBM Plex Sans Arabic](https://github.com/IBM/plex) (texte).
+- Icônes [Lucide](https://lucide.dev), sous licence ISC.
+
+Les textes des licences sont dans `assets/fonts/` et `assets/icons/`.
 
 ## Pistes d'amélioration
 
