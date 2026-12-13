@@ -6,8 +6,9 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # config/ et includes/ ne sont lus que par PHP : aucun accès direct.
-    RewriteRule ^(config|includes)(/|$) - [F,L]
+    # config/ et includes/ ne sont lus que par PHP, tests/ ne sert qu'en local :
+    # aucun accès direct.
+    RewriteRule ^(config|includes|tests)(/|$) - [F,L]
 
     # Fichiers et dossiers cachés (.git, .env…)
     RewriteRule (^|/)\. - [F,L]
