@@ -14,7 +14,7 @@ Ce document prépare la refonte complète de l'interface. Il ne contient pas de 
 7. [Accessibilité et performance](#7-accessibilité-et-performance)
 8. [Roadmap en lots](#8-roadmap-en-lots)
 9. [Hors périmètre, à traiter plus tard](#9-hors-périmètre-à-traiter-plus-tard)
-10. [Décisions à prendre](#10-décisions-à-prendre)
+10. [Décisions](#10-décisions)
 
 ---
 
@@ -22,12 +22,12 @@ Ce document prépare la refonte complète de l'interface. Il ne contient pas de 
 
 | Question | Réponse | Conséquence pour le plan |
 |---|---|---|
-| Stack cible | À recommander | Comparaison en [section 2](#2-choix-de-la-stack) ; recommandation : option A. |
+| Stack cible | Option A, PHP natif (décision D0) | Comparaison en [section 2](#2-choix-de-la-stack). |
 | Langues | Français, anglais, arabe (RTL) | Textes externalisés dès le premier lot, propriétés CSS logiques, polices latines et arabes, dates et prix localisés. |
 | Délai | 1 mois | Environ 21 jours de travail effectif, découpés en 10 lots ; une ligne « produit minimum » est tracée après le lot 7. |
 | Usage | Portfolio, en ligne, hébergement gratuit | Un seul hébergeur PHP + MariaDB gratuit ; la qualité mesurable (accessibilité, performance, RTL) devient l'argument du portfolio. |
 
-Ce qui ne change pas : le schéma de la base, les règles métier, les URL des pages et le nom des champs de formulaire. Les quelques retouches côté serveur nécessaires à l'interface sont signalées lot par lot et soumises à décision ([section 10](#10-décisions-à-prendre)).
+Ce qui ne change pas : le schéma de la base, les règles métier, les URL des pages et le nom des champs de formulaire. Les quelques retouches côté serveur nécessaires à l'interface sont signalées lot par lot ; elles ont été validées ([section 10](#10-décisions)).
 
 **Sujet, public et tâche principale.** C'est une billetterie pour un tournoi de football au Maroc. Le public : des supporters marocains, africains ou de passage, surtout sur téléphone, en français, en anglais ou en arabe. Leur tâche : trouver un match et acheter des places en moins de deux minutes, puis retrouver leurs billets.
 
@@ -228,10 +228,10 @@ Accueil ou Matchs ──► Détail du match ──► Commande ─────�
   carte cliquable       choisir la          (connexion en ligne    e-billet
                         catégorie, la       si besoin, puis
                         quantité, puis      retour ici)
-                        « Commander »       « Payer 1 500,00 MAD »
+                        « Acheter »         « Payer 1 500,00 MAD »
 ```
 
-- **Client connecté : 4 clics** (la carte, la catégorie, « Commander », « Payer ») et **4 pages**. La confirmation montre enfin les billets.
+- **Client connecté : 4 clics** (la carte, la catégorie, « Acheter », « Payer ») et **4 pages**. La confirmation montre enfin les billets.
 - **Visiteur : 5 actions.** La connexion ou l'inscription se fait à l'étape Commande, qui revient ensuite à la même étape. On ne repasse jamais par l'accueil.
 - **Le panier reste disponible sans être imposé.** « Ajouter au panier » laisse sur la page, affiche un toast « Ajouté au panier » et met à jour la pastille. C'est utile pour réunir plusieurs matchs ou plusieurs catégories.
 - **Le stepper de commande** a trois étapes, Panier → Paiement → Confirmation, plus une étape Connexion insérée seulement pour un visiteur.
@@ -258,7 +258,7 @@ La modification des quantités et la suppression en POST demandent deux petites 
 
 - **Tableau de bord** : quatre indicateurs (utilisateurs, matchs, commandes, revenus), localisés, et les dernières commandes dans un tableau accessible, avec `caption` et `scope`, des montants alignés en fin de ligne, un état vide et une pagination simple.
 - **Gabarit** : il signale clairement qu'on est dans l'administration (bandeau « Administration » et lien de retour au site).
-- **Détail d'une commande côté admin** : c'est un écran neuf qui exige une règle d'accès côté serveur (décision D4). S'il est refusé, le tableau reste sans lien, comme après le nettoyage.
+- **Détail d'une commande côté admin** : c'est un écran neuf qui exige une règle d'accès côté serveur (décision D4). Il est prévu en lecture seule, après le lot 7, si le temps le permet ; sinon le tableau reste sans lien, comme après le nettoyage.
 
 ---
 
@@ -514,7 +514,7 @@ Grand écran : filtres en colonne à gauche (à droite en arabe), liste de 720 p
 │ Moulay Abdellah, Rabat, 69 000 pl. │
 ├────────────────────────────────────┤
 │ 2 × Premium        2 000,00 MAD    │  barre fixe en bas
-│ [Ajouter au panier] [ Commander  ] │
+│ [Ajouter au panier] [  Acheter   ] │
 └────────────────────────────────────┘
 ```
 
@@ -757,13 +757,13 @@ Contenu :
 - en-tête du match en billet ;
 - sélecteur avec les quatre catégories, y compris les complètes ;
 - stepper de quantité de 1 à 10 ;
-- barre fixe avec « Ajouter au panier » et « Commander » ;
+- barre fixe avec « Ajouter au panier » et « Acheter » ;
 - ajout sans rechargement quand le JS est actif.
 
 Côté serveur (décision D2) :
 - afficher les catégories complètes (retirer `quantite_disponible > 0` de la requête, garder le contrôle à l'ajout) ;
 - réponse JSON d'`add-to-cart.php` quand la requête la demande ;
-- action « Commander » qui ajoute puis redirige vers la commande.
+- action « Acheter » qui ajoute puis redirige vers la commande.
 
 Critères d'acceptation :
 - la catégorie VIP du match 1 apparaît « Complet » et n'est pas sélectionnable ;
@@ -811,7 +811,8 @@ Critères d'acceptation :
 Contenu :
 - gabarit d'administration, indicateurs localisés ;
 - tableau accessible avec pagination et état vide ;
-- page contact : soit le formulaire est remplacé par un lien vers les issues GitHub, soit il est retiré (décision D5).
+- page contact : le formulaire est remplacé par un lien vers les issues GitHub (décision D5) ;
+- si le temps le permet : détail d'une commande en lecture seule (décision D4, environ 0,5 j, hors total).
 
 Critères d'acceptation :
 - le tableau a `caption` et `scope` ;
@@ -862,23 +863,25 @@ Ces points dépassent le front. Ils sont consignés pour un chantier « back » 
   - pas de limite de tentatives de connexion ;
   - mot de passe de 6 caractères minimum ([register.php:23](../register.php#L23)).
 - **Fin des ventes 24 h avant le coup d'envoi** : annoncée sur l'accueil mais pas appliquée.
-- **Administration** : gestion des matchs et des utilisateurs, détail de commande (sauf décision D4), changement de statut.
+- **Administration** : gestion des matchs et des utilisateurs, changement de statut, et le détail de commande s'il n'a pas trouvé sa place au lot 9 (décision D4).
 - **Données multilingues en base** : si l'on ajoute des équipes ou des stades depuis l'administration, il faudra des tables de traduction. En attendant, les fichiers de langue suffisent.
 - **Tests automatisés et intégration continue** : le script curl qui a vérifié les 58 étapes de la PR de nettoyage (#1) peut devenir un test versionné, lancé en CI.
 
 ---
 
-## 10. Décisions à prendre
+## 10. Décisions
 
-| # | Décision | Recommandation | Impact si refusée |
+Prises le 13 décembre 2026.
+
+| # | Sujet | Décision | Conséquence pour le plan |
 |---|---|---|---|
-| D0 | Valider l'option A (PHP natif) plutôt que B (API + React ou Next.js) | Option A | B demande environ 30 à 34 j et une refonte du back : le plan est à refaire |
-| D1 | Autoriser la recherche par pays (requête de `matchs.php`) | Oui, deux conditions SQL en plus | « Maroc » continue de ne rien trouver |
-| D2 | Afficher les catégories complètes et ajouter l'action « Commander » | Oui | Les catégories complètes restent invisibles ; un passage obligé par le panier |
-| D3 | Retouches du parcours d'achat : panier ouvert aux visiteurs, retour après connexion, quantités modifiables, retrait en POST, connexion automatique après inscription, page de confirmation | Oui, c'est le cœur de la refonte UX | Le parcours visiteur garde ses 7 clics et la perte de contexte |
-| D4 | Ajouter le détail d'une commande côté admin (lecture seule) | Oui, si le temps le permet après le lot 7 | Le tableau de bord reste sans lien vers le détail |
-| D5 | Page contact : lien vers les issues GitHub, ou retrait de la page | Lien vers les issues | Un formulaire factice reste en ligne |
-| D6 | Activer l'extension `intl` (XAMPP et hébergeur) | Oui | Il faudra des tables de mois et de pays maison dans les trois langues |
-| D7 | Qui relit les textes en arabe et en anglais | Traduction préparée par l'outil, relue par un arabophone | Risque de contresens visibles par les recruteurs |
-| D8 | Hébergeur : alwaysdata gratuit (adresse en `.alwaysdata.net`) | alwaysdata | InfinityFree, plus contraint (pas de SSH, quotas) |
-| D9 | Polices : Reem Kufi + IBM Plex Sans / Plex Sans Arabic | Oui, sous réserve du test du lot 1 | Alexandria + IBM Plex |
+| D0 | Stack | Option A, PHP natif | Plan inchangé : 10 lots, environ 21 jours. |
+| D1 | Recherche par pays | Oui | Lot 5 : `e1.pays` et `e2.pays` s'ajoutent à la requête de `matchs.php`. |
+| D2 | Catégories complètes et achat direct | Oui. Les catégories complètes restent affichées, grisées. Le bouton d'achat direct s'appelle « Acheter » (« Buy » en anglais, « شراء » en arabe). | Lot 6. Le bouton « Commander » du panier garde son nom : il lance la commande de tout le panier. |
+| D3 | Retouches du parcours d'achat | Oui pour les six | Lot 7 : panier ouvert aux visiteurs, retour après connexion, quantités modifiables, retrait en POST, page de confirmation. Lot 8 : connexion automatique après inscription. |
+| D4 | Détail d'une commande côté admin | Oui, en lecture seule, après le lot 7 si le temps le permet | Option du lot 9, environ 0,5 j, hors total. |
+| D5 | Page contact | Lien vers les issues GitHub | Lot 9 : le formulaire factice disparaît. |
+| D6 | Extension `intl` | Activée dans XAMPP | Lot 2 : `price()`, `date_match()` et les noms de pays s'appuient sur `intl`. Sa présence chez alwaysdata se vérifie au lot 10. |
+| D7 | Relecture de l'arabe et de l'anglais | Faite par l'auteur du projet | Chaque PR qui ajoute des textes en anglais ou en arabe les regroupe dans sa description, et signale ceux dont la traduction est incertaine. |
+| D8 | Hébergeur | alwaysdata, offre gratuite | Lot 10 : mise en ligne sur une adresse en `*.alwaysdata.net`. |
+| D9 | Polices | Reem Kufi + IBM Plex Sans et IBM Plex Sans Arabic, sous réserve du test du lot 1 | Lot 1 : accents français et chiffres vérifiés dans Reem Kufi ; en cas d'échec, Alexandria la remplace. |
