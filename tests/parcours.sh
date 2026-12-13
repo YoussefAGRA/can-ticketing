@@ -96,8 +96,11 @@ has "href=\"$PREFIX/assets/css/style.css" && ok "accueil : CSS en $PREFIX/assets
 grep -qiE "officiel|official|TotalEnergies|canticketing\.ma|6XX" "$BODY" && ko "accueil : mention officielle restante" || ok "accueil : aucune mention officielle"
 has "non affilié à la CAF" && ok "pied de page : mention projet académique" || ko "pied de page : mention"
 n=$(count 'class="match-card"'); [ "$n" = 6 ] && ok "accueil : 6 prochains matchs" || ko "accueil : $n matchs au lieu de 6"
-expect "CSS servie" 200 "$(get /assets/css/style.css)"
-expect "JS servi" 200 "$(get /assets/js/main.js)"
+grep -qE '<(link|script)[^>]+(href|src)="(https?:)?//' "$BODY" && ko "accueil : feuille ou script chargé depuis un autre site" || ok "accueil : aucun CDN"
+has "$PREFIX/assets/icons/sprite.svg" && ok "accueil : icônes du sprite" || ko "accueil : sprite absent"
+for f in css/tokens.css css/base.css css/style.css js/main.js icons/sprite.svg fonts/reem-kufi-latin-wght.woff2 fonts/ibm-plex-sans-latin-wght.woff2; do
+    expect "fichier servi : $f" 200 "$(get "/assets/$f")"
+done
 
 expect "matchs" 200 "$(get /matchs.php)"
 n=$(count 'class="match-card"'); [ "$n" = 51 ] && ok "matchs : 51 cartes" || ko "matchs : $n cartes"
