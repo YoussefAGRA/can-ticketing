@@ -1039,8 +1039,17 @@ body::after {
 @media (max-width: 768px) {
     .nav-menu {
         display: none;
+        order: 3;
     }
-    
+
+    .nav-menu.active {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+        padding-top: 1rem;
+    }
+
     .hamburger {
         display: flex;
     }
