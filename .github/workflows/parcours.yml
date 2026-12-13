@@ -1,0 +1,68 @@
+name: Parcours
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  parcours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASS: root
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, intl, mbstring
+          coverage: none
+
+      - name: Vérifier la syntaxe PHP
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Importer la base
+        run: mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p"$DB_PASS" < database.sql
+
+      - name: Démarrer le serveur PHP
+        run: |
+          php -d error_reporting=E_ALL -d display_errors=0 -d log_errors=1 \
+            -S 127.0.0.1:8000 > "$RUNNER_TEMP/php-server.log" 2>&1 &
+          for i in $(seq 1 20); do
+            curl -s -o /dev/null http://127.0.0.1:8000/index.php && exit 0
+            sleep 0.5
+          done
+          echo "Le serveur PHP ne répond pas." >&2
+          exit 1
+
+      - name: Lancer le parcours
+        run: bash tests/parcours.sh http://127.0.0.1:8000
+
+      - name: Vérifier le journal du serveur
+        if: always()
+        run: |
+          cat "$RUNNER_TEMP/php-server.log"
+          if grep -E 'PHP (Warning|Notice|Deprecated|Fatal error|Parse error)' "$RUNNER_TEMP/php-server.log"; then
+            echo "Le serveur PHP a journalisé des erreurs." >&2
+            exit 1
+          fi
