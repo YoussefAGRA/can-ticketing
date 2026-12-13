@@ -46,13 +46,13 @@ render('partials/header', ['pageTitle' => $pageTitle]);
 ?>
 
 <div class="container">
-    <a href="mes-commandes.php" class="back-link"><i class="fas fa-arrow-left"></i> Retour aux commandes</a>
+    <a href="mes-commandes.php" class="back-link"><?php echo icon('arrow-left'); ?> Retour aux commandes</a>
 
     <div class="commande-details">
         <div class="commande-header-large">
             <h1>Commande #<?php echo $commande['id']; ?></h1>
             <p class="commande-date-large">
-                <i class="fas fa-calendar"></i>
+                <?php echo icon('calendar'); ?>
                 <?php echo date('l d F Y à H:i', strtotime($commande['date_commande'])); ?>
             </p>
             <span class="statut-badge statut-<?php echo $commande['statut']; ?>">

@@ -120,7 +120,7 @@ render('partials/header', ['pageTitle' => $pageTitle]);
                 </div>
 
                 <p class="payment-note">
-                    <i class="fas fa-info-circle"></i>
+                    <?php echo icon('info'); ?>
                     Pour cette démo, le paiement sera simulé. En production, intégrez un système de paiement sécurisé.
                 </p>
 

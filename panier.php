@@ -66,7 +66,7 @@ render('partials/header', ['pageTitle' => $pageTitle]);
 
     <?php if (empty($cart_items)): ?>
         <div class="empty-cart">
-            <i class="fas fa-shopping-cart"></i>
+            <?php echo icon('shopping-cart'); ?>
             <h2>Votre panier est vide</h2>
             <p>Parcourez nos matchs et ajoutez des tickets à votre panier.</p>
             <a href="matchs.php" class="btn btn-primary">Voir les matchs</a>

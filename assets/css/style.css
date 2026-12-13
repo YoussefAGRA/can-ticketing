@@ -301,7 +301,7 @@ body::after {
     box-shadow: none;
 }
 
-.alert-bar i {
+.alert-bar .icon {
     margin-right: 0.5rem;
     font-size: 1.2rem;
 }
@@ -727,8 +727,8 @@ body::after {
     padding: 4rem 2rem;
 }
 
-.empty-cart i,
-.empty-state i {
+.empty-cart .icon,
+.empty-state .icon {
     font-size: 4rem;
     color: var(--text-light);
     margin-bottom: 1rem;

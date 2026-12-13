@@ -29,7 +29,7 @@ render('partials/header', ['pageTitle' => $pageTitle]);
 
     <?php if (isset($_SESSION['order_success']) && $_SESSION['order_success']): ?>
         <div class="alert alert-success">
-            <i class="fas fa-check-circle"></i>
+            <?php echo icon('circle-check'); ?>
             Commande #<?php echo $_SESSION['order_id']; ?> passée avec succès !
         </div>
         <?php unset($_SESSION['order_success'], $_SESSION['order_id']); ?>
@@ -37,7 +37,7 @@ render('partials/header', ['pageTitle' => $pageTitle]);
 
     <?php if (empty($commandes)): ?>
         <div class="empty-state">
-            <i class="fas fa-box-open"></i>
+            <?php echo icon('package-open'); ?>
             <h2>Aucune commande</h2>
             <p>Vous n'avez pas encore passé de commande.</p>
             <a href="matchs.php" class="btn btn-primary">Voir les matchs</a>
@@ -50,7 +50,7 @@ render('partials/header', ['pageTitle' => $pageTitle]);
                         <div>
                             <h3>Commande #<?php echo $commande['id']; ?></h3>
                             <p class="commande-date">
-                                <i class="fas fa-calendar"></i>
+                                <?php echo icon('calendar'); ?>
                                 <?php echo date('d/m/Y à H:i', strtotime($commande['date_commande'])); ?>
                             </p>
                         </div>

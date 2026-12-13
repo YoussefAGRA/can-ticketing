@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="<?php echo e(asset('assets/css/tokens.css')); ?>">
     <link rel="stylesheet" href="<?php echo e(asset('assets/css/base.css')); ?>">
     <link rel="stylesheet" href="<?php echo e(asset('assets/css/style.css')); ?>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
     <nav class="navbar">
@@ -24,7 +23,7 @@
                 <li><a href="<?php echo e(url('matchs.php')); ?>" class="<?php echo basename($_SERVER['PHP_SELF']) == 'matchs.php' ? 'active' : ''; ?>">ALL MATCHES</a></li>
                 <?php if (isLoggedIn()): ?>
                     <li><a href="<?php echo e(url('panier.php')); ?>">
-                        <i class="fas fa-shopping-cart"></i> Panier
+                        <?php echo icon('shopping-cart'); ?> Panier
                         <?php if (isset($_SESSION['cart_count']) && $_SESSION['cart_count'] > 0): ?>
                             <span class="badge"><?php echo (int) $_SESSION['cart_count']; ?></span>
                         <?php endif; ?>

@@ -45,7 +45,7 @@ render('partials/header', ['pageTitle' => $pageTitle]);
 ?>
 
 <div class="container">
-    <a href="matchs.php" class="back-link"><i class="fas fa-arrow-left"></i> Retour aux matchs</a>
+    <a href="matchs.php" class="back-link"><?php echo icon('arrow-left'); ?> Retour aux matchs</a>
 
     <div class="match-details">
         <div class="match-header-large">
@@ -64,13 +64,13 @@ render('partials/header', ['pageTitle' => $pageTitle]);
                 </div>
             </div>
             <p class="match-date-large">
-                <i class="fas fa-calendar"></i> <?php echo date('l d F Y à H:i', strtotime($match['date_match'])); ?>
+                <?php echo icon('calendar'); ?> <?php echo date('l d F Y à H:i', strtotime($match['date_match'])); ?>
             </p>
         </div>
 
         <div class="match-info-large">
             <div class="info-card">
-                <h3><i class="fas fa-map-marker-alt"></i> Stade</h3>
+                <h3><?php echo icon('map-pin'); ?> Stade</h3>
                 <p><strong><?php echo htmlspecialchars($match['stade_nom']); ?></strong></p>
                 <p><?php echo htmlspecialchars($match['stade_ville']); ?></p>
                 <p><?php echo htmlspecialchars($match['adresse']); ?></p>

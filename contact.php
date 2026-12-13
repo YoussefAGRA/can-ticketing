@@ -11,21 +11,21 @@ render('partials/header', ['pageTitle' => $pageTitle]);
         <div class="contact-info">
             <h2>À propos du projet</h2>
             <div class="contact-item">
-                <i class="fas fa-graduation-cap"></i>
+                <?php echo icon('graduation-cap'); ?>
                 <div>
                     <h3>Projet académique</h3>
                     <p>Ce site est un projet d'étude, non affilié à la CAF. Aucun billet réel n'y est vendu.</p>
                 </div>
             </div>
             <div class="contact-item">
-                <i class="fas fa-code"></i>
+                <?php echo icon('code'); ?>
                 <div>
                     <h3>Code source</h3>
                     <p>Pour une question ou un bug, ouvrez une issue sur <a href="https://github.com/YoussefAGRA/can-ticketing">GitHub</a>.</p>
                 </div>
             </div>
             <div class="contact-item">
-                <i class="fas fa-info-circle"></i>
+                <?php echo icon('info'); ?>
                 <div>
                     <h3>Formulaire</h3>
                     <p>Le formulaire est une démonstration : aucun message n'est envoyé.</p>
@@ -89,7 +89,7 @@ render('partials/header', ['pageTitle' => $pageTitle]);
     align-items: start;
 }
 
-.contact-item i {
+.contact-item .icon {
     font-size: 1.5rem;
     color: var(--primary-color);
     margin-top: 0.25rem;

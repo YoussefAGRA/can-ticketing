@@ -90,7 +90,7 @@ $matchs = $stmt->fetchAll();
                         </div>
                     </div>
                     <div class="match-info">
-                        <p><i class="fas fa-map-marker-alt"></i> <?php echo htmlspecialchars($match['stade_nom']); ?>, <?php echo htmlspecialchars($match['stade_ville']); ?></p>
+                        <p><?php echo icon('map-pin'); ?> <?php echo htmlspecialchars($match['stade_nom']); ?>, <?php echo htmlspecialchars($match['stade_ville']); ?></p>
                         <p class="price">À partir de <?php echo number_format($match['prix_base'], 2); ?> MAD</p>
                     </div>
                     <a href="match-details.php?id=<?php echo $match['id']; ?>" class="btn btn-primary">Voir détails</a>
