@@ -1,7 +1,7 @@
 <?php
 require_once 'config/config.php';
 $pageTitle = "Contact";
-include 'includes/header.php';
+render('partials/header', ['pageTitle' => $pageTitle]);
 ?>
 
 <div class="container">
@@ -124,4 +124,4 @@ include 'includes/header.php';
 }
 </style>
 
-<?php include 'includes/footer.php'; ?>
+<?php render('partials/footer'); ?>

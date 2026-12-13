@@ -1,7 +1,7 @@
 <?php
 require_once 'config/config.php';
 $pageTitle = "Matchs";
-include 'includes/header.php';
+render('partials/header', ['pageTitle' => $pageTitle]);
 
 $pdo = getDBConnection();
 
@@ -100,4 +100,4 @@ $matchs = $stmt->fetchAll();
     </div>
 </div>
 
-<?php include 'includes/footer.php'; ?>
+<?php render('partials/footer'); ?>

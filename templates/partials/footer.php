@@ -3,15 +3,15 @@
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
-                    <h3><?php echo SITE_NAME; ?></h3>
+                    <h3><?php echo e(SITE_NAME); ?></h3>
                     <p>Billetterie de démonstration pour la Coupe d'Afrique des Nations 2025.</p>
                 </div>
                 <div class="footer-section">
                     <h4>Liens rapides</h4>
                     <ul>
-                        <li><a href="<?php echo SITE_URL; ?>/index.php">Accueil</a></li>
-                        <li><a href="<?php echo SITE_URL; ?>/matchs.php">Matchs</a></li>
-                        <li><a href="<?php echo SITE_URL; ?>/contact.php">Contact</a></li>
+                        <li><a href="<?php echo e(url('index.php')); ?>">Accueil</a></li>
+                        <li><a href="<?php echo e(url('matchs.php')); ?>">Matchs</a></li>
+                        <li><a href="<?php echo e(url('contact.php')); ?>">Contact</a></li>
                     </ul>
                 </div>
                 <div class="footer-section">
@@ -24,10 +24,10 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; <?php echo date('Y'); ?> <?php echo SITE_NAME; ?></p>
+                <p>&copy; <?php echo date('Y'); ?> <?php echo e(SITE_NAME); ?></p>
             </div>
         </div>
     </footer>
-    <script src="<?php echo SITE_URL; ?>/assets/js/main.js"></script>
+    <script src="<?php echo e(asset('assets/js/main.js')); ?>"></script>
 </body>
 </html>

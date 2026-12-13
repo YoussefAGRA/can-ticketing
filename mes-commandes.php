@@ -21,7 +21,7 @@ $stmt->execute([$_SESSION['user_id']]);
 $commandes = $stmt->fetchAll();
 
 $pageTitle = "Mes commandes";
-include 'includes/header.php';
+render('partials/header', ['pageTitle' => $pageTitle]);
 ?>
 
 <div class="container">
@@ -76,4 +76,4 @@ include 'includes/header.php';
     <?php endif; ?>
 </div>
 
-<?php include 'includes/footer.php'; ?>
+<?php render('partials/footer'); ?>

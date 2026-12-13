@@ -41,7 +41,7 @@ $stmt->execute([$match_id]);
 $tickets = $stmt->fetchAll();
 
 $pageTitle = "Détails du match";
-include 'includes/header.php';
+render('partials/header', ['pageTitle' => $pageTitle]);
 ?>
 
 <div class="container">
@@ -113,4 +113,4 @@ include 'includes/header.php';
     </div>
 </div>
 
-<?php include 'includes/footer.php'; ?>
+<?php render('partials/footer'); ?>

@@ -92,7 +92,7 @@ echo "Site : $BASE_URL (chemin : ${PREFIX:-racine}), base : $DB_HOST:$DB_PORT/$D
 echo "== Visiteur"
 expect "accueil" 200 "$(get /index.php)"
 has "Coupe d'Afrique des Nations" && ok "accueil : titre neutre" || ko "accueil : titre"
-has "href=\"$PREFIX/assets/css/style.css\"" && ok "accueil : CSS en $PREFIX/assets" || ko "accueil : lien CSS"
+has "href=\"$PREFIX/assets/css/style.css" && ok "accueil : CSS en $PREFIX/assets" || ko "accueil : lien CSS"
 grep -qiE "officiel|official|TotalEnergies|canticketing\.ma|6XX" "$BODY" && ko "accueil : mention officielle restante" || ok "accueil : aucune mention officielle"
 has "non affilié à la CAF" && ok "pied de page : mention projet académique" || ko "pied de page : mention"
 n=$(count 'class="match-card"'); [ "$n" = 6 ] && ok "accueil : 6 prochains matchs" || ko "accueil : $n matchs au lieu de 6"
@@ -161,7 +161,7 @@ expect "connexion admin" 302 "$(post /login.php --data-urlencode "email=$EMAIL" 
 expect "tableau de bord" 200 "$(get /admin/index.php)"
 has "Tableau de bord" && has "#$CMD" && ok "admin : commande n° $CMD listée" || ko "admin : liste des commandes"
 has "users.php" && ko "admin : lien mort users.php" || ok "admin : pas de lien mort"
-has "href=\"$PREFIX/assets/css/style.css\"" && ok "admin : CSS en $PREFIX/assets" || ko "admin : lien CSS"
+has "href=\"$PREFIX/assets/css/style.css" && ok "admin : CSS en $PREFIX/assets" || ko "admin : lien CSS"
 expect "déconnexion" 302 "$(get /logout.php)"
 
 echo

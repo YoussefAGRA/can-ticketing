@@ -36,6 +36,9 @@ function detectBasePath(): string {
 // SITE_URL (par exemple https://exemple.org/billetterie) a priorité.
 define('SITE_URL', rtrim(env('SITE_URL', detectBasePath()), '/'));
 
+// Fonctions d'affichage : e(), url(), asset(), render() et les composants
+require_once ROOT_PATH . '/src/view.php';
+
 // Fonction pour vérifier si l'utilisateur est connecté
 function isLoggedIn() {
     return isset($_SESSION['user_id']);

@@ -42,7 +42,7 @@ $stmt->execute([$commande_id]);
 $details = $stmt->fetchAll();
 
 $pageTitle = "Détails de la commande";
-include 'includes/header.php';
+render('partials/header', ['pageTitle' => $pageTitle]);
 ?>
 
 <div class="container">
@@ -88,4 +88,4 @@ include 'includes/header.php';
     </div>
 </div>
 
-<?php include 'includes/footer.php'; ?>
+<?php render('partials/footer'); ?>

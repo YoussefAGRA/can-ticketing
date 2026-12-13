@@ -54,7 +54,7 @@ if (isset($_GET['remove']) && is_numeric($_GET['remove'])) {
 }
 
 $pageTitle = "Panier";
-include 'includes/header.php';
+render('partials/header', ['pageTitle' => $pageTitle]);
 ?>
 
 <div class="container">
@@ -104,4 +104,4 @@ include 'includes/header.php';
     <?php endif; ?>
 </div>
 
-<?php include 'includes/footer.php'; ?>
+<?php render('partials/footer'); ?>

@@ -26,7 +26,7 @@ $stmt = $pdo->query("
 $recent_orders = $stmt->fetchAll();
 
 $pageTitle = "Administration";
-include '../includes/header.php';
+render('partials/header', ['pageTitle' => $pageTitle]);
 ?>
 
 <div class="container">
@@ -149,4 +149,4 @@ include '../includes/header.php';
 }
 </style>
 
-<?php include '../includes/footer.php'; ?>
+<?php render('partials/footer'); ?>
