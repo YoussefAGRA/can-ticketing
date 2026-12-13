@@ -37,7 +37,6 @@ function getDBConnection() {
                     <li>Redémarrez MySQL dans XAMPP</li>
                 </ol>
                 <p style='color: #721c24;'><strong>Détails techniques :</strong> " . htmlspecialchars($error_message) . "</p>
-                <p style='color: #721c24;'><a href='test-mysql.php'>→ Lancer le diagnostic MySQL</a></p>
             </div>
             ");
         } else {
@@ -51,7 +50,6 @@ function getDBConnection() {
                     <li>Le nom d'utilisateur et le mot de passe sont-ils corrects ?</li>
                     <li>MySQL est-il démarré dans XAMPP ?</li>
                 </ul>
-                <p style='color: #721c24;'><a href='test-mysql.php'>→ Lancer le diagnostic MySQL</a></p>
             </div>
             ");
         }
