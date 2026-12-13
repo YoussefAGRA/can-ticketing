@@ -74,7 +74,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('mes-commandes.php');
     } catch (Exception $e) {
         $pdo->rollBack();
-        $error = "Une erreur est survenue lors de la commande : " . $e->getMessage();
+        error_log('Échec de la commande : ' . $e->getMessage());
+        $error = "Une erreur est survenue lors de la commande. Votre panier est conservé, veuillez réessayer.";
     }
 }
 
