@@ -1,7 +1,5 @@
 <?php
 require_once 'config/config.php';
-$pageTitle = "Détails du match";
-include 'includes/header.php';
 
 if (!isset($_GET['id'])) {
     redirect('matchs.php');
@@ -41,6 +39,9 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$match_id]);
 $tickets = $stmt->fetchAll();
+
+$pageTitle = "Détails du match";
+include 'includes/header.php';
 ?>
 
 <div class="container">
