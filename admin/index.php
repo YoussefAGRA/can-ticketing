@@ -62,7 +62,6 @@ include '../includes/header.php';
                         <th>Date</th>
                         <th>Total</th>
                         <th>Statut</th>
-                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -84,19 +83,11 @@ include '../includes/header.php';
                                     ?>
                                 </span>
                             </td>
-                            <td>
-                                <a href="commande-details.php?id=<?php echo $order['id']; ?>" class="btn btn-sm btn-secondary">Voir</a>
-                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
-    </div>
-    
-    <div class="admin-actions">
-        <a href="matchs.php" class="btn btn-primary">Gérer les matchs</a>
-        <a href="users.php" class="btn btn-primary">Gérer les utilisateurs</a>
     </div>
 </div>
 
@@ -155,13 +146,6 @@ include '../includes/header.php';
 .admin-table th {
     background: var(--bg-color);
     font-weight: bold;
-}
-
-.admin-actions {
-    display: flex;
-    gap: 1rem;
-    margin: 2rem 0;
-    justify-content: center;
 }
 </style>
 
