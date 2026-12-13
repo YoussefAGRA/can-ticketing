@@ -339,11 +339,16 @@ Pour comparaison, le site actuel échoue sur trois paires (voir T6) : blanc sur 
 
 | Rôle | Police | Pourquoi |
 |---|---|---|
-| Titres, affiche du match, heure du coup d'envoi | **Reem Kufi** (latin et arabe, variable 400-700, licence OFL) | Une coufique géométrique, qui fait écho à la calligraphie des zelliges. Les titres arabes deviennent un vrai motif graphique, et le latin reste sobre. |
-| Texte, interface, chiffres | **IBM Plex Sans** et **IBM Plex Sans Arabic** (OFL) | Une famille conçue pour les deux écritures, avec des chiffres tabulaires pour les prix et les tableaux. |
+| Titres, affiche du match | **Reem Kufi** (latin et arabe, variable 400-700, licence OFL) | Une coufique géométrique, qui fait écho à la calligraphie des zelliges. Les titres arabes deviennent un vrai motif graphique, et le latin reste sobre. |
+| Texte, interface, chiffres | **IBM Plex Sans** et **IBM Plex Sans Arabic** (OFL) | Une famille conçue pour les deux écritures, avec des chiffres tabulaires pour les prix, les heures et les tableaux. |
 
 - Deux familles nettement distinctes, et pas une de plus. Elles sont auto-hébergées en woff2 avec un sous-ensemble par écriture (`unicode-range`), si bien qu'une page en français ne charge pas l'arabe.
-- **À vérifier au lot 1** : les accents français et les chiffres dans Reem Kufi. S'ils ne conviennent pas, la solution de repli est Alexandria (latin et arabe, OFL).
+- **Vérifié au lot 1** :
+  - Reem Kufi a tous les accents français ;
+  - ses chiffres sont proportionnels, sans option de chiffres tabulaires (`tnum`) : les heures et les montants passent donc en IBM Plex Sans ;
+  - son espace est étroite (0,13 em) : les titres reçoivent `word-spacing: 0.1em`.
+
+  La solution de repli reste Alexandria (latin et arabe, OFL, avec `tnum`).
 - **Casse** : majuscules en début de phrase uniquement, jamais de capitales forcées (T9) : elles ralentissent la lecture et n'existent pas en arabe.
 - **Échelle typographique** (rapport 1,25, base 16 px) :
   - −1 : 12,8 px ;
@@ -354,7 +359,7 @@ Pour comparaison, le site actuel échoue sur trois paires (voir T6) : blanc sur 
   - 4 : 39 px, fluide jusqu'à 48 px sur grand écran.
 - **Interlignage** : 1,5 pour le texte, 1,15 pour les titres. En arabe, la taille passe à 17 px et l'interligne à 1,7.
 - **Lignes** : 70 caractères au plus.
-- **Chiffres** : les heures de coup d'envoi s'affichent en grand, en Reem Kufi, avec des chiffres tabulaires. C'est le seul usage « affiche » de la typographie en dehors des titres.
+- **Chiffres** : les heures de coup d'envoi s'affichent en grand, en IBM Plex Sans semi-gras, avec des chiffres tabulaires, pour rester alignées d'une ligne à l'autre.
 
 ### 4.4 Espacements, rayons, ombres, mouvement
 
@@ -884,4 +889,4 @@ Prises le 13 décembre 2026.
 | D6 | Extension `intl` | Activée dans XAMPP | Lot 2 : `price()`, `date_match()` et les noms de pays s'appuient sur `intl`. Sa présence chez alwaysdata se vérifie au lot 10. |
 | D7 | Relecture de l'arabe et de l'anglais | Faite par l'auteur du projet | Chaque PR qui ajoute des textes en anglais ou en arabe les regroupe dans sa description, et signale ceux dont la traduction est incertaine. |
 | D8 | Hébergeur | alwaysdata, offre gratuite | Lot 10 : mise en ligne sur une adresse en `*.alwaysdata.net`. |
-| D9 | Polices | Reem Kufi + IBM Plex Sans et IBM Plex Sans Arabic, sous réserve du test du lot 1 | Lot 1 : accents français et chiffres vérifiés dans Reem Kufi ; en cas d'échec, Alexandria la remplace. |
+| D9 | Polices | Reem Kufi + IBM Plex Sans et IBM Plex Sans Arabic, sous réserve du test du lot 1 | Test du lot 1 (PR #4) : accents français corrects, Reem Kufi retenue pour les titres. Ses chiffres sont proportionnels, sans option tabulaire : les heures et les montants passent en IBM Plex Sans (section 4.3). |
