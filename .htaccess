@@ -30,9 +30,15 @@ Options -Indexes
     php_flag log_errors On
 </IfModule>
 
-# Compression GZIP
+# Types des polices et des icônes, au cas où le serveur ne les connaît pas
+<IfModule mod_mime.c>
+    AddType font/woff2 .woff2
+    AddType image/svg+xml .svg
+</IfModule>
+
+# Compression GZIP (les woff2 sont déjà compressés)
 <IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript image/svg+xml
 </IfModule>
 
 # Cache des fichiers statiques
@@ -44,4 +50,8 @@ Options -Indexes
     ExpiresByType image/png "access plus 1 year"
     ExpiresByType text/css "access plus 1 month"
     ExpiresByType application/javascript "access plus 1 month"
+    # Le sprite est appelé avec ?v=<date de modification> et les polices
+    # changent de nom à chaque nouvelle version : un an en cache.
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
