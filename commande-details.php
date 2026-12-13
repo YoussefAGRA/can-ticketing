@@ -23,7 +23,7 @@ if (!$commande) {
 
 // Récupérer les détails
 $stmt = $pdo->prepare("
-    SELECT dc.*, 
+    SELECT dc.*,
            t.id as ticket_id,
            c.nom as categorie_nom,
            m.date_match, m.prix_base,
@@ -47,16 +47,16 @@ include 'includes/header.php';
 
 <div class="container">
     <a href="mes-commandes.php" class="back-link"><i class="fas fa-arrow-left"></i> Retour aux commandes</a>
-    
+
     <div class="commande-details">
         <div class="commande-header-large">
             <h1>Commande #<?php echo $commande['id']; ?></h1>
             <p class="commande-date-large">
-                <i class="fas fa-calendar"></i> 
+                <i class="fas fa-calendar"></i>
                 <?php echo date('l d F Y à H:i', strtotime($commande['date_commande'])); ?>
             </p>
             <span class="statut-badge statut-<?php echo $commande['statut']; ?>">
-                <?php 
+                <?php
                 $statuts = [
                     'en_attente' => 'En attente',
                     'payee' => 'Payée',
@@ -66,7 +66,7 @@ include 'includes/header.php';
                 ?>
             </span>
         </div>
-        
+
         <div class="details-list">
             <h2>Tickets</h2>
             <?php foreach ($details as $detail): ?>
@@ -81,7 +81,7 @@ include 'includes/header.php';
                 </div>
             <?php endforeach; ?>
         </div>
-        
+
         <div class="commande-total-large">
             <h2>Total : <?php echo number_format($commande['total'], 2); ?> MAD</h2>
         </div>

@@ -4,10 +4,8 @@ session_start();
 
 define('SITE_NAME', 'CAN Ticketing');
 
-// Chemins
+// Racine du projet
 define('ROOT_PATH', dirname(__DIR__));
-define('INCLUDES_PATH', ROOT_PATH . '/includes');
-define('ASSETS_PATH', ROOT_PATH . '/assets');
 
 // Inclure la connexion à la base de données
 require_once ROOT_PATH . '/config/database.php';
@@ -58,4 +56,3 @@ function redirect($url) {
 function sanitize($data) {
     return htmlspecialchars(strip_tags(trim($data)));
 }
-?>

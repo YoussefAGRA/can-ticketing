@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$user || !password_verify($password, $user['password'])) {
             $error = 'Email ou mot de passe incorrect.';
         } else {
-            session_regenerate_id(true); // sécurité
+            session_regenerate_id(true); // nouvel identifiant de session après connexion
 
             $_SESSION['user_id'] = (int)$user['id'];
             $_SESSION['user_nom'] = $user['nom'];

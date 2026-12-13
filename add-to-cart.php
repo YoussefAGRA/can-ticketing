@@ -36,10 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Mettre à jour le compteur
         $_SESSION['cart_count'] = array_sum(array_column($_SESSION['cart'], 'quantite'));
-        
+
         $_SESSION['success_message'] = 'Ticket ajouté au panier avec succès !';
     }
 }
 
 redirect('panier.php');
-?>

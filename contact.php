@@ -6,7 +6,7 @@ include 'includes/header.php';
 
 <div class="container">
     <h1 class="page-title">Contactez-nous</h1>
-    
+
     <div class="contact-container">
         <div class="contact-info">
             <h2>À propos du projet</h2>
@@ -32,7 +32,7 @@ include 'includes/header.php';
                 </div>
             </div>
         </div>
-        
+
         <div class="contact-form-container">
             <h2>Envoyez-nous un message</h2>
             <form method="POST" action="" class="contact-form">
@@ -40,22 +40,22 @@ include 'includes/header.php';
                     <label for="name">Nom complet *</label>
                     <input type="text" id="name" name="name" required>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="email">Email *</label>
                     <input type="email" id="email" name="email" required>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="subject">Sujet *</label>
                     <input type="text" id="subject" name="subject" required>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="message">Message *</label>
                     <textarea id="message" name="message" rows="6" required></textarea>
                 </div>
-                
+
                 <button type="submit" class="btn btn-primary btn-block">Envoyer</button>
             </form>
         </div>

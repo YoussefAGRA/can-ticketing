@@ -3,8 +3,7 @@
 // Les paramètres se règlent par variables d'environnement (DB_HOST, DB_PORT,
 // DB_NAME, DB_USER, DB_PASS) ; à défaut, ce sont ceux d'un MySQL local.
 
-function env(string $name, string $default): string
-{
+function env(string $name, string $default): string {
     $value = getenv($name);
     return ($value === false || $value === '') ? $default : $value;
 }
@@ -16,8 +15,7 @@ define('DB_USER', env('DB_USER', 'root'));
 define('DB_PASS', env('DB_PASS', ''));
 define('DB_CHARSET', 'utf8mb4');
 
-function getDBConnection()
-{
+function getDBConnection() {
     try {
         $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
         $options = [

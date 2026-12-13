@@ -10,7 +10,7 @@ $match_id = (int)$_GET['id'];
 
 // Récupérer les détails du match
 $stmt = $pdo->prepare("
-    SELECT m.*, 
+    SELECT m.*,
            e1.nom as equipe1_nom, e1.pays as equipe1_pays, e1.drapeau as equipe1_drapeau,
            e2.nom as equipe2_nom, e2.pays as equipe2_pays, e2.drapeau as equipe2_drapeau,
            s.nom as stade_nom, s.ville as stade_ville, s.capacite, s.adresse
@@ -46,7 +46,7 @@ include 'includes/header.php';
 
 <div class="container">
     <a href="matchs.php" class="back-link"><i class="fas fa-arrow-left"></i> Retour aux matchs</a>
-    
+
     <div class="match-details">
         <div class="match-header-large">
             <span class="match-type"><?php echo ucfirst($match['type_match']); ?></span>
@@ -80,7 +80,7 @@ include 'includes/header.php';
 
         <div class="tickets-section">
             <h2>Billets disponibles</h2>
-            
+
             <?php if (empty($tickets)): ?>
                 <p class="no-data">Aucun ticket disponible pour ce match.</p>
             <?php else: ?>
@@ -91,7 +91,7 @@ include 'includes/header.php';
                             <p class="ticket-description"><?php echo htmlspecialchars($ticket['description']); ?></p>
                             <p class="ticket-price"><?php echo number_format($ticket['prix_final'], 2); ?> MAD</p>
                             <p class="ticket-stock"><?php echo $ticket['quantite_disponible']; ?> places disponibles</p>
-                            
+
                             <?php if (isLoggedIn()): ?>
                                 <form method="POST" action="add-to-cart.php" class="ticket-form">
                                     <input type="hidden" name="ticket_id" value="<?php echo $ticket['id']; ?>">

@@ -10,7 +10,7 @@ $type_match = $_GET['type'] ?? 'all';
 $search = $_GET['search'] ?? '';
 
 $sql = "
-    SELECT m.*, 
+    SELECT m.*,
            e1.nom as equipe1_nom, e1.pays as equipe1_pays, e1.drapeau as equipe1_drapeau,
            e2.nom as equipe2_nom, e2.pays as equipe2_pays, e2.drapeau as equipe2_drapeau,
            s.nom as stade_nom, s.ville as stade_ville
@@ -45,7 +45,7 @@ $matchs = $stmt->fetchAll();
 
 <div class="container">
     <h1 class="page-title">Tous les matchs</h1>
-    
+
     <div class="filters">
         <form method="GET" class="filter-form">
             <div class="filter-group">

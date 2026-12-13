@@ -31,7 +31,7 @@ include '../includes/header.php';
 
 <div class="container">
     <h1 class="page-title">Tableau de bord</h1>
-    
+
     <div class="stats-grid">
         <div class="stat-card">
             <h3>Utilisateurs</h3>
@@ -50,7 +50,7 @@ include '../includes/header.php';
             <p class="stat-number"><?php echo number_format($stats['total_revenus'], 2); ?> MAD</p>
         </div>
     </div>
-    
+
     <div class="admin-section">
         <h2>Dernières commandes</h2>
         <div class="table-container">
@@ -73,7 +73,7 @@ include '../includes/header.php';
                             <td><?php echo number_format($order['total'], 2); ?> MAD</td>
                             <td>
                                 <span class="statut-badge statut-<?php echo $order['statut']; ?>">
-                                    <?php 
+                                    <?php
                                     $statuts = [
                                         'en_attente' => 'En attente',
                                         'payee' => 'Payée',
