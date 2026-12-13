@@ -1,2 +1,5 @@
 # Les scripts shell gardent des fins de ligne LF, même sous Windows.
 *.sh text eol=lf
+
+# Polices : fichiers binaires, jamais de conversion de fin de ligne.
+*.woff2 binary

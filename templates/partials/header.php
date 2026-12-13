@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo isset($pageTitle) ? e($pageTitle) . ' - ' : ''; ?><?php echo e(SITE_NAME); ?></title>
+    <link rel="preload" href="<?php echo e(url('assets/fonts/reem-kufi-latin-wght.woff2')); ?>" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="<?php echo e(asset('assets/css/tokens.css')); ?>">
+    <link rel="stylesheet" href="<?php echo e(asset('assets/css/base.css')); ?>">
     <link rel="stylesheet" href="<?php echo e(asset('assets/css/style.css')); ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>

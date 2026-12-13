@@ -1,3 +1,9 @@
+/*
+ * Ancienne feuille de style, gardée pendant la refonte : elle est chargée après
+ * tokens.css et base.css et, hors couche, l'emporte sur elles. Les lots suivants
+ * la remplacent page par page ; elle disparaît au dernier lot.
+ */
+
 /* Reset et variables */
 * {
     margin: 0;
@@ -26,8 +32,8 @@
     --bg-color: var(--bg-light);
 }
 
+/* Les polices viennent de base.css. */
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     color: var(--text-dark);
     background-color: #f7f7f7;
     line-height: 1.6;

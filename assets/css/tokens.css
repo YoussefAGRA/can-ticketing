@@ -1,0 +1,134 @@
+/*
+ * Design tokens : « Majorelle, soir de match ».
+ *
+ * Deux niveaux :
+ * - les primitives nomment une couleur de la palette (--majorelle-500) ;
+ * - les tokens sémantiques disent à quoi elle sert (--color-action).
+ * Les composants n'emploient que les tokens sémantiques, jamais les primitives
+ * ni de valeur hexadécimale.
+ *
+ * Contrastes vérifiés selon WCAG 2.x (niveau AA) ; règles d'usage :
+ * - le safran ne porte jamais de texte blanc ;
+ * - la couleur n'est jamais le seul indice (libellé, et icône pour le stock).
+ */
+
+/* Ordre des couches, de la plus faible à la plus forte. L'ancienne feuille
+   style.css, hors couche, l'emporte sur toutes jusqu'à sa suppression. */
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+    :root {
+        /* Primitives */
+        --encre-900: #1A1740;           /* encre de nuit */
+        --encre-600: #4A4870;           /* encre atténuée */
+        --chaux-50: #F3F6FB;            /* blanc de chaux, teinté de bleu */
+        --blanc: #FFFFFF;
+        --majorelle-500: #5B4BD8;
+        --majorelle-700: #4335B5;       /* majorelle foncé */
+        --safran-400: #F2B233;
+        --zellige-700: #0B6E55;
+        --grenade-700: #B3261E;
+        --chefchaouen-100: #DCE7F7;     /* bleu Chefchaouen clair */
+        --ambre-800: #8A4B00;
+        --ardoise-500: #7A7FA3;         /* bordure des champs */
+        --ardoise-200: #D5D9E8;         /* lignes décoratives */
+
+        /* Couleurs sémantiques */
+        --color-bg: var(--chaux-50);
+        --color-surface: var(--blanc);
+        --color-panel: var(--chefchaouen-100);
+        --color-text: var(--encre-900);
+        --color-text-muted: var(--encre-600);
+        --color-text-inverse: var(--blanc);
+        --color-header-bg: var(--encre-900);
+        --color-action: var(--majorelle-500);
+        --color-action-hover: var(--majorelle-700);
+        --color-on-action: var(--blanc);
+        --color-link: var(--majorelle-700);
+        --color-accent: var(--safran-400);
+        --color-on-accent: var(--encre-900);
+        --color-focus: var(--majorelle-500);
+        --color-focus-on-dark: var(--safran-400);
+        --color-success: var(--zellige-700);
+        --color-danger: var(--grenade-700);
+        --color-stock-low: var(--ambre-800);
+        --color-border-field: var(--ardoise-500);
+        --color-line: var(--ardoise-200);
+        --color-category-vip: var(--safran-400);
+        --color-category-standard: var(--zellige-700);
+        --color-category-economique: var(--chefchaouen-100);
+        --color-status-paid: var(--zellige-700);
+        --color-status-pending: var(--ambre-800);
+        --color-status-cancelled: var(--grenade-700);
+
+        /* Typographie */
+        --font-display: "Reem Kufi", system-ui, sans-serif;
+        --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --weight-regular: 400;
+        --weight-semibold: 600;
+        --weight-bold: 700;
+
+        /* Échelle de rapport 1,25 sur une base de 16 px */
+        --step--1: 0.8rem;              /* 12,8 px */
+        --step-0: 1rem;                 /* 16 px */
+        --step-1: 1.25rem;              /* 20 px */
+        --step-2: 1.5625rem;            /* 25 px */
+        --step-3: 1.9531rem;            /* 31,25 px */
+        --step-4: clamp(2.4414rem, 2.138rem + 1.346vw, 3rem); /* 39 px, jusqu'à 48 px à 1024 px */
+        --leading: 1.5;
+        --leading-tight: 1.15;
+        --measure: 70ch;
+
+        /* Espacements, base 4 px */
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-5: 1.5rem;
+        --space-6: 2rem;
+        --space-7: 3rem;
+        --space-8: 4rem;
+
+        /* Rayons, selon la taille de l'élément */
+        --radius-s: 6px;                /* cases, puces */
+        --radius-m: 10px;               /* boutons, champs */
+        --radius-l: 16px;               /* cartes, billets */
+        --radius-full: 999px;           /* pastilles, badges */
+
+        /* Ombre teintée d'encre : barre fixe, menu et toasts uniquement */
+        --shadow-raised: 0 1px 2px rgb(26 23 64 / 0.08), 0 6px 16px rgb(26 23 64 / 0.08);
+
+        /* Focus */
+        --focus-ring-width: 2px;
+        --focus-ring-offset: 2px;
+
+        /* Mouvement */
+        --duration-fast: 120ms;
+        --duration-base: 200ms;
+        --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+        /* Couches */
+        --z-header: 100;
+        --z-sticky: 200;
+        --z-toast: 300;
+
+        /* Points de rupture, conçus d'abord pour le mobile : 40rem (640 px) et
+           64rem (1024 px). Une propriété personnalisée ne peut pas servir dans
+           une requête média : ils sont écrits en dur dans les @media. */
+    }
+
+    /* Arabe : texte un peu plus grand et plus aéré */
+    :root:lang(ar) {
+        --font-display: "Reem Kufi", "IBM Plex Sans Arabic", system-ui, sans-serif;
+        --font-body: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+        --step-0: 1.0625rem;            /* 17 px */
+        --leading: 1.7;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :root {
+            --duration-fast: 0ms;
+            --duration-base: 0ms;
+        }
+    }
+}
