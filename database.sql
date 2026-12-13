@@ -113,8 +113,7 @@ INSERT INTO equipes (nom, pays, drapeau, groupe) VALUES
 ('Fennecs', 'Algérie', '🇩🇿', 'D'),
 ('Carthage Eagles', 'Tunisie', '🇹🇳', 'A'),
 ('Leopards', 'RD Congo', '🇨🇩', 'B'),
-('Squirrels', 'Bénin', '🇧🇯', 'C'),
-('Indomitable Lions', 'Cameroun', '🇨🇲', 'D');
+('Squirrels', 'Bénin', '🇧🇯', 'C');
 
 -- Matchs (exemples)
 INSERT INTO matchs (equipe1_id, equipe2_id, stade_id, date_match, type_match, prix_base, statut) VALUES
