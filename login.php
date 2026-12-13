@@ -46,3 +46,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pageTitle = "Connexion";
 include 'includes/header.php';
 ?>
+
+<div class="container">
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1>Connexion</h1>
+
+            <?php if ($error): ?>
+                <div class="alert alert-error"><?php echo $error; ?></div>
+            <?php endif; ?>
+
+            <form method="POST" action="">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required autocomplete="email" value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" name="password" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+            </form>
+
+            <p class="auth-link">Pas encore de compte ? <a href="register.php">Inscrivez-vous</a></p>
+        </div>
+    </div>
+</div>
+
+<?php include 'includes/footer.php'; ?>
