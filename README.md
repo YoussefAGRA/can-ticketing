@@ -79,7 +79,7 @@ ou sous Bash :
 DB_PORT=3307 DB_PASS=motdepasse php -S localhost:8000
 ```
 
-Avec XAMPP (Apache), copiez le dossier dans `htdocs/` et ouvrez http://localhost/can-ticketing. Les variables se définissent avec `SetEnv` dans la configuration d'Apache, par exemple `SetEnv DB_PORT 3307`. Le fichier `.htaccess` interdit l'accès direct à `config/`, `includes/`, aux fichiers cachés et aux fichiers `.sql` et `.md`.
+Avec XAMPP (Apache), copiez le dossier dans `htdocs/` et ouvrez http://localhost/can-ticketing. Les variables se définissent avec `SetEnv` dans la configuration d'Apache, par exemple `SetEnv DB_PORT 3307`. Le fichier `.htaccess` interdit l'accès direct à `config/`, `includes/`, `tests/`, aux fichiers cachés et aux fichiers `.sql` et `.md`.
 
 L'adresse du site est déduite de la page demandée : les liens et la feuille de style fonctionnent aussi bien à la racine (`php -S`) que dans un sous-dossier (`/can-ticketing`).
 
@@ -91,6 +91,43 @@ Créez un compte depuis la page d'inscription, puis donnez-lui le rôle administ
 UPDATE users SET role = 'admin' WHERE email = 'votre_email@example.com';
 ```
 
+## Tests
+
+`tests/parcours.sh` rejoue avec curl les parcours principaux, soit une soixantaine de contrôles :
+- visiteur : accueil, matchs, filtres, recherche, détail d'un match, contact ;
+- compte : inscription, connexion et mauvais mot de passe ;
+- achat : ajout au panier, retrait d'une ligne, commande, mes commandes, baisse du stock ;
+- administration : accès refusé à un client, puis tableau de bord.
+
+Il échoue aussi si une page affiche une erreur PHP.
+
+Le script **modifie la base** : il crée un compte, le passe administrateur et passe une commande. Lancez-le sur une base fraîchement importée, jamais sur des données à garder.
+
+Il lit les mêmes variables `DB_*` que l'application, avec deux différences : `DB_HOST` vaut `127.0.0.1` par défaut, et `MYSQL` désigne le client en ligne de commande (par défaut `mysql` ou `mariadb` s'il est dans le PATH, sinon celui de XAMPP). L'adresse du site se passe en argument ; le chemin du site (vide à la racine, `/can-ticketing` sous Apache) en est déduit.
+
+Avec le serveur intégré de PHP, dans un premier terminal :
+
+```bash
+php -S localhost:8000
+```
+
+puis dans un second, sous Bash (Git Bash sous Windows) :
+
+```bash
+bash tests/parcours.sh http://localhost:8000
+```
+
+Avec XAMPP et Apache :
+
+```bash
+bash tests/parcours.sh http://localhost/can-ticketing
+```
+
+Le script affiche une ligne par contrôle et se termine par un résumé. Son code de sortie vaut 0 si tout passe, 1 si un contrôle échoue, 2 si le site ou la base est injoignable.
+
+À chaque push sur `main` et sur chaque pull request, GitHub Actions ([`.github/workflows/parcours.yml`](.github/workflows/parcours.yml)) vérifie la syntaxe des fichiers PHP, importe `database.sql` dans MariaDB 10.11, lance `php -S` avec PHP 8.2, puis le script. Le workflow échoue aussi si le serveur journalise un avertissement PHP.
+
+Les contrôles s'appuient sur le HTML actuel (classes `match-card`, `cart-item`, textes des messages). Un changement d'interface qui les modifie doit mettre le script à jour dans la même PR.
 ## Structure
 
 ```
@@ -100,6 +137,8 @@ admin/           tableau de bord administrateur
 assets/          CSS et JavaScript
 *.php            une page par écran : matchs, panier, commande…
 database.sql     schéma et données de démonstration
+tests/           test de bout en bout (curl)
+.github/         intégration continue (GitHub Actions)
 .htaccess        règles Apache (accès interdits, cache, compression)
 ```
 
@@ -110,7 +149,7 @@ database.sql     schéma et données de démonstration
 - **Stock** : vérifier les places disponibles à l'ajout au panier et à la validation de la commande.
 - **Administration** : détail de n'importe quelle commande, gestion des matchs et des utilisateurs.
 - **Paiement** : intégration d'un prestataire en mode test (Stripe, PayPal), billets avec QR code et e-mail de confirmation.
-- **Qualité** : tests automatisés et intégration continue.
+- **Qualité** : tests unitaires des fonctions PHP ; le parcours de bout en bout est déjà automatisé (voir [Tests](#tests)).
 
 ## Auteur
 
