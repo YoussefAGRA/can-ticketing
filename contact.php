@@ -9,34 +9,26 @@ include 'includes/header.php';
     
     <div class="contact-container">
         <div class="contact-info">
-            <h2>Informations de contact</h2>
+            <h2>À propos du projet</h2>
             <div class="contact-item">
-                <i class="fas fa-envelope"></i>
+                <i class="fas fa-graduation-cap"></i>
                 <div>
-                    <h3>Email</h3>
-                    <p>contact@canticketing.ma</p>
+                    <h3>Projet académique</h3>
+                    <p>Ce site est un projet d'étude, non affilié à la CAF. Aucun billet réel n'y est vendu.</p>
                 </div>
             </div>
             <div class="contact-item">
-                <i class="fas fa-phone"></i>
+                <i class="fas fa-code"></i>
                 <div>
-                    <h3>Téléphone</h3>
-                    <p>+212 6XX XXX XXX</p>
+                    <h3>Code source</h3>
+                    <p>Pour une question ou un bug, ouvrez une issue sur <a href="https://github.com/YoussefAGRA/can-ticketing">GitHub</a>.</p>
                 </div>
             </div>
             <div class="contact-item">
-                <i class="fas fa-map-marker-alt"></i>
+                <i class="fas fa-info-circle"></i>
                 <div>
-                    <h3>Adresse</h3>
-                    <p>Casablanca, Maroc</p>
-                </div>
-            </div>
-            <div class="contact-item">
-                <i class="fas fa-clock"></i>
-                <div>
-                    <h3>Heures d'ouverture</h3>
-                    <p>Lundi - Vendredi : 9h - 18h</p>
-                    <p>Samedi : 9h - 13h</p>
+                    <h3>Formulaire</h3>
+                    <p>Le formulaire est une démonstration : aucun message n'est envoyé.</p>
                 </div>
             </div>
         </div>
