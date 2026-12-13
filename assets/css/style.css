@@ -15,7 +15,10 @@
     --caf-white: #FFFFFF;
     --caf-gold: #FFD700; /* Or pour les accents */
     --text-dark: #1a1a1a;
+    --text-color: var(--text-dark);
     --text-light: #666666;
+    --danger-color: #b91c1c;
+    --success-color: #059669;
     --bg-light: #f5f5f5;
     --border-color: #ddd;
     --shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
