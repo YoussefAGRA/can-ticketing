@@ -1,0 +1,25 @@
+# IDE et éditeurs
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*~
+
+# Systèmes d'exploitation
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Variables d'environnement et configuration locale
+.env
+.env.*
+!.env.example
+config/*.local.php
+
+# Dépendances
+vendor/
+node_modules/
+
+# Journaux
+*.log
