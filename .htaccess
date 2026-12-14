@@ -1,22 +1,29 @@
-# Configuration Apache pour l'application CAN Ticketing
-
-# Activer le moteur de réécriture
-RewriteEngine On
-
-# Rediriger vers index.php si le fichier n'existe pas
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-
-# Protection des fichiers sensibles
-<FilesMatch "^(config|includes|database\.sql)">
-    Order allow,deny
-    Deny from all
-</FilesMatch>
+# Configuration Apache pour l'application CAN Ticketing (Apache 2.4)
 
 # Désactiver l'affichage des répertoires
 Options -Indexes
 
-# Protection contre les injections
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # config/ et includes/ ne sont lus que par PHP : aucun accès direct.
+    RewriteRule ^(config|includes)(/|$) - [F,L]
+
+    # Fichiers et dossiers cachés (.git, .env…)
+    RewriteRule (^|/)\. - [F,L]
+</IfModule>
+
+# Fichiers de travail qui n'ont pas à être servis
+<FilesMatch "\.(sql|md|log|ini)$">
+    Require all denied
+</FilesMatch>
+
+# Ne pas afficher les erreurs PHP dans les pages, les écrire dans le journal
+# (mod_php 8, puis mod_php 7)
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+</IfModule>
 <IfModule mod_php7.c>
     php_flag display_errors Off
     php_flag log_errors On

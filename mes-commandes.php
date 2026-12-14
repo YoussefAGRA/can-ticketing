@@ -9,8 +9,7 @@ $pdo = getDBConnection();
 
 // Récupérer les commandes de l'utilisateur
 $stmt = $pdo->prepare("
-    SELECT c.*, 
-           COUNT(dc.id) as nb_tickets,
+    SELECT c.*,
            SUM(dc.quantite) as total_quantite
     FROM commandes c
     LEFT JOIN details_commande dc ON c.id = dc.commande_id
@@ -27,15 +26,15 @@ include 'includes/header.php';
 
 <div class="container">
     <h1 class="page-title">Mes commandes</h1>
-    
+
     <?php if (isset($_SESSION['order_success']) && $_SESSION['order_success']): ?>
         <div class="alert alert-success">
-            <i class="fas fa-check-circle"></i> 
+            <i class="fas fa-check-circle"></i>
             Commande #<?php echo $_SESSION['order_id']; ?> passée avec succès !
         </div>
         <?php unset($_SESSION['order_success'], $_SESSION['order_id']); ?>
     <?php endif; ?>
-    
+
     <?php if (empty($commandes)): ?>
         <div class="empty-state">
             <i class="fas fa-box-open"></i>
@@ -51,12 +50,12 @@ include 'includes/header.php';
                         <div>
                             <h3>Commande #<?php echo $commande['id']; ?></h3>
                             <p class="commande-date">
-                                <i class="fas fa-calendar"></i> 
+                                <i class="fas fa-calendar"></i>
                                 <?php echo date('d/m/Y à H:i', strtotime($commande['date_commande'])); ?>
                             </p>
                         </div>
                         <span class="statut-badge statut-<?php echo $commande['statut']; ?>">
-                            <?php 
+                            <?php
                             $statuts = [
                                 'en_attente' => 'En attente',
                                 'payee' => 'Payée',

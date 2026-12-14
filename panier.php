@@ -26,12 +26,12 @@ if (isset($_SESSION['cart']) && !empty($_SESSION['cart'])) {
         ");
         $stmt->execute([$item['ticket_id']]);
         $ticket = $stmt->fetch();
-        
+
         if ($ticket) {
             $prix_unitaire = $ticket['prix_base'] * $ticket['coefficient'];
             $prix_total = $prix_unitaire * $item['quantite'];
             $total += $prix_total;
-            
+
             $cart_items[] = [
                 'ticket' => $ticket,
                 'quantite' => $item['quantite'],
@@ -59,11 +59,11 @@ include 'includes/header.php';
 
 <div class="container">
     <h1 class="page-title">Mon panier</h1>
-    
+
     <?php if (isset($_SESSION['success_message'])): ?>
         <div class="alert alert-success"><?php echo $_SESSION['success_message']; unset($_SESSION['success_message']); ?></div>
     <?php endif; ?>
-    
+
     <?php if (empty($cart_items)): ?>
         <div class="empty-cart">
             <i class="fas fa-shopping-cart"></i>
@@ -91,7 +91,7 @@ include 'includes/header.php';
                     </div>
                 <?php endforeach; ?>
             </div>
-            
+
             <div class="cart-summary">
                 <h2>Résumé de la commande</h2>
                 <div class="summary-line">

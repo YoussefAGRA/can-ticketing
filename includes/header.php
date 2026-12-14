@@ -12,8 +12,8 @@
         <div class="container">
             <div class="nav-brand">
                 <a href="<?php echo SITE_URL; ?>/index.php">
-                    <strong>CAF</strong> AFRICA CUP OF NATIONS MOROCCO 25<br>
-                    <small style="font-size: 0.7rem; display: block; margin-top: 0.2rem;">OFFICIAL TICKETING PLATFORM</small>
+                    <strong>CAN 2025</strong> Maroc<br>
+                    <small style="font-size: 0.7rem; display: block; margin-top: 0.2rem;">Billetterie</small>
                 </a>
             </div>
             <ul class="nav-menu">

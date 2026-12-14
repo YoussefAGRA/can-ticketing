@@ -4,7 +4,7 @@
             <div class="footer-content">
                 <div class="footer-section">
                     <h3><?php echo SITE_NAME; ?></h3>
-                    <p>Votre plateforme officielle pour l'achat de tickets de la Coupe d'Afrique des Nations</p>
+                    <p>Billetterie de démonstration pour la Coupe d'Afrique des Nations 2025.</p>
                 </div>
                 <div class="footer-section">
                     <h4>Liens rapides</h4>
@@ -15,13 +15,16 @@
                     </ul>
                 </div>
                 <div class="footer-section">
-                    <h4>Contact</h4>
-                    <p><i class="fas fa-envelope"></i> contact@canticketing.ma</p>
-                    <p><i class="fas fa-phone"></i> +212 6XX XXX XXX</p>
+                    <h4>À propos</h4>
+                    <p>Projet académique, non affilié à la CAF.</p>
+                    <p>Le paiement est simulé : aucun billet réel n'est vendu.</p>
+                    <ul>
+                        <li><a href="https://github.com/YoussefAGRA/can-ticketing">Code source sur GitHub</a></li>
+                    </ul>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; <?php echo date('Y'); ?> <?php echo SITE_NAME; ?>. Tous droits réservés.</p>
+                <p>&copy; <?php echo date('Y'); ?> <?php echo SITE_NAME; ?></p>
             </div>
         </div>
     </footer>

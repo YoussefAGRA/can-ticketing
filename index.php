@@ -7,7 +7,7 @@ $pdo = getDBConnection();
 
 // Récupérer les prochains matchs
 $stmt = $pdo->query("
-    SELECT m.*, 
+    SELECT m.*,
            e1.nom as equipe1_nom, e1.pays as equipe1_pays, e1.drapeau as equipe1_drapeau,
            e2.nom as equipe2_nom, e2.pays as equipe2_pays, e2.drapeau as equipe2_drapeau,
            s.nom as stade_nom, s.ville as stade_ville
@@ -27,15 +27,15 @@ $matchs = $stmt->fetchAll();
         <div style="display: flex; align-items: center; justify-content: center; gap: 3rem; flex-wrap: wrap;">
             <div style="flex: 1; min-width: 300px;">
                 <h1>
-                    CAF TotalEnergies<br>
-                    <span class="highlight">AFRICA CUP OF NATIONS MOROCCO 25</span>
+                    Coupe d'Afrique des Nations<br>
+                    <span class="highlight">Maroc 2025</span>
                 </h1>
                 <p style="font-size: 1.1rem; margin-top: 1rem; text-transform: uppercase; letter-spacing: 2px;">
-                    Plateforme Officielle de Vente de Billets
+                    Billetterie en ligne · 21 décembre 2025 – 18 janvier 2026
                 </p>
             </div>
             <div class="hero-subtitle">
-                OFFICIAL<br>TICKETING<br>PLATFORM
+                Billetterie<br>CAN 2025
             </div>
         </div>
         <div style="margin-top: 3rem;">
