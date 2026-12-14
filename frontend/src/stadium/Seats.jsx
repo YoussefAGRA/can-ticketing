@@ -12,10 +12,11 @@ const seatGeometry = (() => {
   back.translate(0, 0.52, 0.17)
   return mergeGeometries([pan, back])
 })()
-const seatMaterial = new THREE.MeshStandardMaterial({ roughness: 0.5 })
+const seatMaterial = new THREE.MeshStandardMaterial({ roughness: 0.38 })
 
 // Un bloc de sièges = un seul objet 3D, avec une couleur par siège.
-export const SeatBlock = memo(function SeatBlock({ block, selectedId, onHover, onSelect }) {
+// view : 'reelle' (couleurs du stade) ou 'billetterie' (catégories et places prises)
+export const SeatBlock = memo(function SeatBlock({ block, view, selectedId, onHover, onSelect }) {
   const mesh = useRef(null)
   const hovered = useRef(-1)
   const colors = useMemo(() => new Float32Array(block.seats.length * 3), [block])
@@ -23,7 +24,8 @@ export const SeatBlock = memo(function SeatBlock({ block, selectedId, onHover, o
 
   function paint(i) {
     const seat = block.seats[i]
-    let hex = seat.reserved ? STATUS_COLORS.reserved : CATEGORIES[block.category].color
+    let hex = seat.realColor
+    if (view === 'billetterie') hex = seat.reserved ? STATUS_COLORS.reserved : CATEGORIES[block.category].color
     if (seat.id === selectedId) hex = STATUS_COLORS.selected
     else if (i === hovered.current) hex = STATUS_COLORS.hover
     mesh.current.setColorAt(i, color.set(hex))
@@ -41,7 +43,7 @@ export const SeatBlock = memo(function SeatBlock({ block, selectedId, onHover, o
     mesh.current.computeBoundingSphere()
   }, [block])
 
-  // Couleurs : recalculées quand le siège sélectionné change
+  // Couleurs : recalculées quand la vue ou le siège sélectionné change
   useEffect(() => {
     block.seats.forEach((_, i) => paint(i))
     mesh.current.instanceColor.needsUpdate = true
@@ -60,6 +62,7 @@ export const SeatBlock = memo(function SeatBlock({ block, selectedId, onHover, o
       ref={mesh}
       args={[seatGeometry, seatMaterial, block.seats.length]}
       receiveShadow
+      dispose={null}
       onPointerMove={(e) => {
         e.stopPropagation()
         if (e.instanceId === hovered.current) return

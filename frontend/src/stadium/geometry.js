@@ -99,12 +99,12 @@ export function tierParts(shape, tier, parapet = 1.1) {
     const d = tier.d0 + r * tier.depth
     const y = tier.y0 + r * tier.rise
     const below = r === 0 ? tier.baseY : tier.y0 + (r - 1) * tier.rise
-    parts.push(strip(ring(shape, d, below), ring(shape, d, y)))
-    parts.push(strip(ring(shape, d, y), ring(shape, d + tier.depth, y)))
+    parts.push(strip(ring(shape, d, below), ring(shape, d, y), 0.25))
+    parts.push(strip(ring(shape, d, y), ring(shape, d + tier.depth, y), 0.25))
   }
   const dEnd = tier.d0 + tier.rows * tier.depth
   const yLast = tier.y0 + (tier.rows - 1) * tier.rise
-  parts.push(strip(ring(shape, dEnd, yLast), ring(shape, dEnd, yLast + parapet)))
+  parts.push(strip(ring(shape, dEnd, yLast), ring(shape, dEnd, yLast + parapet), 0.25))
   return parts
 }
 

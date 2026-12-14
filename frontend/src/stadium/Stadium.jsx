@@ -1,28 +1,54 @@
 import { memo, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { Crowd } from './Crowd.jsx'
 import { Pitch } from './Pitch.jsx'
 import { SeatBlock } from './Seats.jsx'
-import { Bowl, Facade, Masts, Roof } from './Structure.jsx'
-import { makeLedTexture } from './textures.js'
+import { Bowl, Facade, Masts, Roof, Scoreboards, Towers } from './Structure.jsx'
+import { makeConcreteTexture, makeLedTexture } from './textures.js'
 
-export const Stadium = memo(function Stadium({ blocks, night, selectedId, onHover, onSelect }) {
-  const led = useMemo(() => ({ texture: makeLedTexture() }), [])
+export const Stadium = memo(function Stadium({
+  stadium,
+  blocks,
+  view,
+  night,
+  quality,
+  selectedId,
+  focus,
+  onHover,
+  onSelect,
+}) {
+  const textures = useMemo(
+    () => ({ led: makeLedTexture(stadium.accent, stadium.name), concrete: makeConcreteTexture() }),
+    [stadium],
+  )
 
   // les écrans LED défilent
   useFrame((_, delta) => {
-    led.texture.offset.x -= delta * 0.04
+    textures.led.offset.x -= delta * 0.04
   })
 
   return (
     <group>
-      <Pitch night={night} ledTexture={led.texture} />
-      <Bowl night={night} ledTexture={led.texture} />
-      <Roof night={night} />
-      <Facade night={night} />
-      <Masts />
+      <Pitch stadium={stadium} night={night} ledTexture={textures.led} />
+      <Bowl stadium={stadium} night={night} ledTexture={textures.led} concreteTexture={textures.concrete} />
+      <Roof stadium={stadium} night={night} />
+      <Facade stadium={stadium} night={night} />
+      <Masts stadium={stadium} />
+      <Towers stadium={stadium} night={night} />
+      <Scoreboards stadium={stadium} night={night} />
       {blocks.map((block) => (
-        <SeatBlock key={block.id} block={block} selectedId={selectedId} onHover={onHover} onSelect={onSelect} />
+        <SeatBlock
+          key={block.id}
+          block={block}
+          view={view}
+          selectedId={selectedId}
+          onHover={onHover}
+          onSelect={onSelect}
+        />
       ))}
+      {view === 'reelle' && (
+        <Crowd blocks={blocks} palette={stadium.crowd} density={quality === 'haute' ? 1 : 0.5} focus={focus} />
+      )}
     </group>
   )
 })

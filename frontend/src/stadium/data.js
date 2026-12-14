@@ -1,39 +1,25 @@
-// Réglages et données du stade de démo ESTADIOSO.
-// Tout est généré ici : la même source servira plus tard à remplir la base (étape 2).
+// Réglages communs et génération des sièges d'un stade.
+// La même fonction servira plus tard à remplir la base (étape 2).
 import { pointAt, sampleCurve } from './geometry.js'
+import { FONT } from './stadiums.js'
 
 export const PITCH = { length: 105, width: 68 } // mètres
-
-// Contour du premier rang : un « super-ellipse » (rectangle aux coins très arrondis).
-export const BOWL = { a: 61, b: 42, n: 4 }
-
-// Les deux niveaux de tribunes. d0 = distance du premier rang au contour du bol.
-export const TIERS = [
-  { level: 1, d0: 0, rows: 20, depth: 0.85, rise: 0.42, y0: 1.2, baseY: 0 },
-  { level: 2, d0: 17.8, rows: 22, depth: 0.85, rise: 0.55, y0: 14, baseY: 9.6 },
-]
-
-export const VIP_LEVEL = { d: 17, floorY: 9.6, screenY: [9.75, 10.65], glassY: [10.8, 13.7] }
-export const ROOF = { dInner: 5, yInner: 37, dOuter: 41, yOuter: 33.5 }
-export const FACADE = { d: 41.5, height: 33.5 }
 
 export const SECTORS = 24 // blocs par niveau
 export const AISLE = 1.1 // largeur des escaliers entre deux blocs (m)
 export const SEAT_SPACING = 0.55 // largeur d'une place (m)
 export const EYE_HEIGHT = 1.15 // hauteur des yeux d'un spectateur assis (m)
-
-export const OVERVIEW_POSITION = [150, 125, 185] // caméra en vue d'ensemble
 export const INTRO_POSITION = [330, 230, 430] // caméra au chargement, avant le travelling d'entrée
 
 export const CATEGORIES = {
-  vip: { label: 'VIP', price: 1200, color: '#e0b84a' },
-  premium: { label: 'Premium', price: 800, color: '#a06ee0' },
-  standard: { label: 'Standard', price: 400, color: '#3d8bd9' },
-  eco: { label: 'Économique', price: 200, color: '#3fae6a' },
+  vip: { label: 'VIP', price: 1200, color: '#f2c14e' },
+  premium: { label: 'Premium', price: 800, color: '#b48cf7' },
+  standard: { label: 'Standard', price: 400, color: '#4fa3f7' },
+  eco: { label: 'Économique', price: 200, color: '#43d08a' },
 }
 
 export const STATUS_COLORS = {
-  reserved: '#3d424d',
+  reserved: '#2b2f38',
   hover: '#ffffff',
   selected: '#ff7a1a',
 }
@@ -51,12 +37,12 @@ function categoryFor(level, x, z) {
   return 'eco'
 }
 
-function standName(x, z) {
-  if (Math.abs(x) / BOWL.a > Math.abs(z) / BOWL.b) return x > 0 ? 'Tribune Est' : 'Tribune Ouest'
+function standName(shape, x, z) {
+  if (Math.abs(x) / shape.a > Math.abs(z) / shape.b) return x > 0 ? 'Tribune Est' : 'Tribune Ouest'
   return z > 0 ? 'Tribune Sud' : 'Tribune Nord'
 }
 
-// Générateur pseudo-aléatoire déterministe : les mêmes sièges sont réservés à chaque chargement.
+// Générateur pseudo-aléatoire déterministe : les mêmes sièges sont pris à chaque chargement.
 function mulberry32(seed) {
   return function () {
     seed |= 0
@@ -67,20 +53,60 @@ function mulberry32(seed) {
   }
 }
 
-export function buildBlocks() {
-  const random = mulberry32(2026)
-  const blocks = new Map()
+// Le nom du stade écrit avec les sièges, en haut de la tribune nord du niveau 2.
+// Renvoie la couleur du point de lettre sous le siège, le fond du cadre, ou null hors du cadre.
+const PIXEL_SEATS = 3 // un point de lettre = 3 sièges de large…
+const PIXEL_ROWS = 2 // … et 2 rangs de haut
+const TEXT_TOP_GAP = 3 // rangs libres au-dessus du texte
 
-  for (const tier of TIERS) {
+function textPixel(stadium, tier, row, u) {
+  const text = stadium.seats.text
+  if (tier.level !== 2 || !text) return null
+  const columns = text.length * 6 - 1
+  const pixelWidth = PIXEL_SEATS * 0.55
+  const col = Math.floor(u / pixelWidth + columns / 2)
+  const fromTop = tier.rows - 1 - row - TEXT_TOP_GAP
+  const line = Math.floor(fromTop / PIXEL_ROWS)
+  if (col < 0 || col >= columns || fromTop < 0 || line >= 5) return null
+  const letter = FONT[text[Math.floor(col / 6)]]
+  const on = letter && col % 6 < 5 && letter[line][col % 6] === '#'
+  return on ? 'text' : 'background'
+}
+
+function realColor(stadium, tier, row, u, category, y, maxY, random) {
+  const palette = stadium.seats
+  const pixel = textPixel(stadium, tier, row, u)
+  if (pixel === 'text') return palette.textColor
+  if (pixel === 'background') return palette.base
+  if (category === 'vip' && palette.vip) return palette.vip
+  if (palette.mosaic) {
+    // plus de sièges foncés en bas, plus de clairs en haut
+    const share = 0.75 - 0.6 * (y / maxY)
+    return random() < share ? palette.mosaic : palette.base
+  }
+  if (tier.level === 1 && palette.lower) return palette.lower
+  return palette.base
+}
+
+export function buildBlocks(stadium) {
+  const random = mulberry32(stadium.id.length * 7919 + 2026)
+  const mosaicRandom = mulberry32(99)
+  const blocks = new Map()
+  const top = stadium.tiers[stadium.tiers.length - 1]
+  const maxY = top.y0 + top.rows * top.rise
+
+  for (const tier of stadium.tiers) {
     for (let r = 0; r < tier.rows; r++) {
       const d = tier.d0 + (r + 0.5) * tier.depth
       const y = tier.y0 + r * tier.rise
-      const curve = sampleCurve(BOWL, d)
+      const curve = sampleCurve(stadium.shape, d)
       const count = Math.floor(curve.total / SEAT_SPACING)
       const spacing = curve.total / count
       const sectorLength = curve.total / SECTORS
       // On commence un demi-bloc avant l'axe est, pour qu'un bloc soit centré sur chaque tribune.
       const start = -sectorLength / 2
+      // milieu de la tribune nord, pour y écrire le nom du stade
+      const northCenter = 0.75 * curve.total - start
 
       for (let i = 0; i < count; i++) {
         const along = (i + 0.5) * spacing
@@ -92,12 +118,11 @@ export function buildBlocks() {
         let block = blocks.get(number)
         if (!block) {
           const middle = pointAt(curve, start + (k + 0.5) * sectorLength)
-          const stand = standName(middle.x, middle.z)
           block = {
             id: String(number),
             number,
             level: tier.level,
-            label: `${stand} · Niveau ${tier.level} · Bloc ${number}`,
+            label: `${standName(stadium.shape, middle.x, middle.z)} · Niveau ${tier.level} · Bloc ${number}`,
             category: categoryFor(tier.level, middle.x, middle.z),
             seats: [],
             rowCounters: {},
@@ -117,7 +142,8 @@ export function buildBlocks() {
           number: seatNumber,
           position: [p.x, y, p.z],
           rotationY: Math.atan2(-inwardX, -inwardZ),
-          reserved: random() < 0.4,
+          reserved: random() < 0.42,
+          realColor: realColor(stadium, tier, r, along - northCenter, block.category, y, maxY, mosaicRandom),
         })
       }
     }

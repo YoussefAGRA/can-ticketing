@@ -1,16 +1,17 @@
 import { useMemo } from 'react'
 import { Environment, Lightformer, Stars } from '@react-three/drei'
 import * as THREE from 'three'
-import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing'
+import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
-import { BOWL, ROOF } from './data.js'
 import { curvePoint } from './geometry.js'
 
 // Projecteurs de nuit, accrochés au bord du toit et tournés vers la pelouse
-const FLOODLIGHTS = Array.from({ length: 8 }, (_, k) => {
-  const [x, z] = curvePoint(BOWL, ROOF.dInner, (k / 8) * Math.PI * 2 + Math.PI / 8)
-  return [x, ROOF.yInner - 1, z]
-})
+function floodlights(stadium) {
+  return Array.from({ length: 8 }, (_, k) => {
+    const [x, z] = curvePoint(stadium.shape, stadium.roof.dInner, (k / 8) * Math.PI * 2 + Math.PI / 8)
+    return [x, stadium.roof.yInner - 1, z]
+  })
+}
 
 // Ciel en dégradé : une grande sphère vue de l'intérieur
 function GradientSky({ top, bottom }) {
@@ -32,7 +33,10 @@ function GradientSky({ top, bottom }) {
   )
 }
 
-export function Lighting({ night }) {
+// quality : 'haute' (ombres, occlusion ambiante) ou 'economie' (téléphones)
+export function Lighting({ stadium, night, quality }) {
+  const high = quality === 'haute'
+  const lights = useMemo(() => floodlights(stadium), [stadium])
   return (
     <>
       {night ? (
@@ -42,7 +46,7 @@ export function Lighting({ night }) {
           <Stars radius={500} depth={80} count={4000} factor={6} fade speed={0.4} />
           <hemisphereLight args={['#5d6f9c', '#0a0c12', 0.35]} />
           <directionalLight position={[-80, 120, -60]} intensity={0.25} color="#9fb4ff" />
-          {FLOODLIGHTS.map((position, i) => (
+          {lights.map((position, i) => (
             <spotLight
               key={i}
               position={position}
@@ -60,7 +64,7 @@ export function Lighting({ night }) {
           <fog attach="fog" args={['#cfe2f4', 450, 1600]} />
           <hemisphereLight args={['#dceaff', '#46523f', 0.55]} />
           <directionalLight
-            castShadow
+            castShadow={high}
             position={[120, 160, 90]}
             intensity={1.8}
             shadow-mapSize={[2048, 2048]}
@@ -83,11 +87,19 @@ export function Lighting({ night }) {
         <Lightformer form="rect" intensity={1.5} position={[0, 20, -200]} rotation-y={Math.PI} scale={[300, 40, 1]} />
       </Environment>
 
-      <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur intensity={night ? 1.1 : 0.25} luminanceThreshold={night ? 0.85 : 1} luminanceSmoothing={0.2} />
-        <Vignette offset={0.25} darkness={0.5} />
-        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      </EffectComposer>
+      {high ? (
+        <EffectComposer multisampling={4}>
+          <N8AO aoRadius={3} intensity={2.2} distanceFalloff={1.5} halfRes />
+          <Bloom mipmapBlur intensity={night ? 1.1 : 0.25} luminanceThreshold={night ? 0.85 : 1} luminanceSmoothing={0.2} />
+          <Vignette offset={0.25} darkness={0.5} />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        </EffectComposer>
+      ) : (
+        <EffectComposer multisampling={0}>
+          <Bloom mipmapBlur intensity={night ? 1.1 : 0.25} luminanceThreshold={night ? 0.85 : 1} luminanceSmoothing={0.2} />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        </EffectComposer>
+      )}
     </>
   )
 }

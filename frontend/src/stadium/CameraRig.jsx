@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
 import gsap from 'gsap'
 import * as THREE from 'three'
-import { EYE_HEIGHT, OVERVIEW_POSITION } from './data.js'
+import { EYE_HEIGHT } from './data.js'
 
 // Réglages de la caméra en vue d'ensemble : on tourne autour du stade.
 function overviewSettings(controls) {
@@ -30,7 +30,8 @@ function seatSettings(controls) {
 }
 
 // seat : position du siège [x, y, z], ou null pour la vue d'ensemble
-export function CameraRig({ seat }) {
+// overview : position de la caméra en vue d'ensemble, propre à chaque stade
+export function CameraRig({ seat, overview }) {
   const camera = useThree((state) => state.camera)
   const controls = useThree((state) => state.controls)
   const firstMove = useRef(true)
@@ -46,7 +47,7 @@ export function CameraRig({ seat }) {
       target = position.clone().addScaledVector(towardPitch, 0.1)
       seatSettings(controls)
     } else {
-      position = new THREE.Vector3(...OVERVIEW_POSITION)
+      position = new THREE.Vector3(...overview)
       target = new THREE.Vector3(0, 0, 0)
       travelSettings(controls)
     }
@@ -65,7 +66,7 @@ export function CameraRig({ seat }) {
     timeline.to(controls.target, { x: target.x, y: target.y, z: target.z }, 0)
 
     return () => timeline.kill()
-  }, [seat, camera, controls])
+  }, [seat, overview, camera, controls])
 
   return null
 }

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { PITCH } from './data.js'
 
 // Texture des écrans LED : défile le long de l'écran circulaire et des panneaux du bord du terrain.
-export function makeLedTexture() {
+export function makeLedTexture(accent = '#ff7a1a', name = 'ESTADIOSO') {
   const canvas = document.createElement('canvas')
   canvas.width = 1024
   canvas.height = 64
@@ -13,7 +13,7 @@ export function makeLedTexture() {
   background.addColorStop(1, '#0b1d44')
   ctx.fillStyle = background
   ctx.fillRect(0, 0, 1024, 64)
-  ctx.fillStyle = '#ff7a1a'
+  ctx.fillStyle = accent
   ctx.fillRect(0, 0, 18, 64)
   ctx.fillRect(512, 0, 18, 64)
   ctx.font = '800 38px system-ui, sans-serif'
@@ -23,7 +23,7 @@ export function makeLedTexture() {
   ctx.fillText('ESTADIOSO', 552, 34)
   ctx.font = '600 30px system-ui, sans-serif'
   ctx.fillStyle = '#8fdcff'
-  ctx.fillText('BILLETS EN 3D', 280, 34)
+  ctx.fillText(name.toUpperCase(), 280, 34)
   ctx.fillText('CHOISISSEZ VOTRE PLACE', 762, 34)
   const texture = new THREE.CanvasTexture(canvas)
   texture.wrapS = THREE.RepeatWrapping
@@ -99,4 +99,69 @@ export function makePitchTexture() {
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 16
   return { texture, size: [L, W] }
+}
+
+// Béton des gradins : un gris irrégulier, répété le long des tribunes
+export function makeConcreteTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 256
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#b4b8bf'
+  ctx.fillRect(0, 0, 256, 256)
+  for (let i = 0; i < 9000; i++) {
+    const shade = 150 + Math.floor(Math.random() * 60)
+    ctx.fillStyle = `rgba(${shade},${shade},${shade + 4},0.35)`
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2)
+  }
+  for (let i = 0; i < 25; i++) {
+    ctx.fillStyle = 'rgba(90,95,105,0.06)'
+    ctx.beginPath()
+    ctx.arc(Math.random() * 256, Math.random() * 256, 10 + Math.random() * 30, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.wrapS = THREE.RepeatWrapping
+  texture.wrapT = THREE.RepeatWrapping
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+// Écran géant : nom du stade, score et chronomètre du match, redessiné chaque seconde
+export function makeScoreboard(stadium) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 288
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  const ctx = canvas.getContext('2d')
+
+  function draw(seconds) {
+    const background = ctx.createLinearGradient(0, 0, 0, 288)
+    background.addColorStop(0, '#0a1430')
+    background.addColorStop(1, '#050a18')
+    ctx.fillStyle = background
+    ctx.fillRect(0, 0, 512, 288)
+    ctx.fillStyle = stadium.accent
+    ctx.fillRect(0, 0, 512, 10)
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#ffffff'
+    ctx.font = '800 34px system-ui, sans-serif'
+    ctx.fillText(stadium.name.toUpperCase(), 256, 52)
+    ctx.font = '800 96px system-ui, sans-serif'
+    ctx.fillText('0 – 0', 256, 150)
+    const minutes = String(Math.floor(seconds / 60) % 100).padStart(2, '0')
+    const secs = String(seconds % 60).padStart(2, '0')
+    ctx.fillStyle = stadium.accent
+    ctx.font = '700 40px system-ui, sans-serif'
+    ctx.fillText(`${minutes}:${secs}`, 256, 232)
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'
+    ctx.font = '600 18px system-ui, sans-serif'
+    ctx.fillText('ESTADIOSO · MATCH DE DÉMO', 256, 272)
+    texture.needsUpdate = true
+  }
+
+  draw(0)
+  return { texture, draw }
 }
