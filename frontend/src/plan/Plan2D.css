@@ -1,0 +1,225 @@
+/* Plan 2D : vue de dessus des blocs et grille des places */
+
+.plan-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - var(--header-h) - 190px);
+  min-height: 260px;
+}
+
+.pitch-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 0.35;
+}
+
+.stand-label {
+  fill: rgba(255, 255, 255, 0.55);
+  font-size: 3.2px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.plan-block {
+  cursor: pointer;
+  outline: none;
+}
+
+.plan-block polygon {
+  stroke: #0d1424;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+.plan-block:hover polygon {
+  stroke: #fff;
+  stroke-width: 0.8;
+}
+
+.plan-block.mine polygon {
+  stroke: #22d3ee;
+  stroke-width: 1.3;
+}
+
+.plan-block.current polygon {
+  stroke: #ff7a1a;
+  stroke-width: 1.4;
+}
+
+.plan-block:focus-visible polygon {
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+
+.block-number {
+  fill: #fff;
+  stroke: #0d1424;
+  stroke-width: 0.7px;
+  paint-order: stroke;
+  font-size: 3.4px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.block-number.dimmed {
+  opacity: 0.45;
+}
+
+.plan-legend {
+  margin: 10px 0 0;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* ---------- Grille d'un bloc ---------- */
+
+.block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.block-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.block-head p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.seat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 12px 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.seat-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.grid-help {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.seat-grid-scroll {
+  overflow-x: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+  padding-bottom: 6px;
+}
+
+.seat-grid {
+  width: max-content;
+  min-width: 100%;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.row-label {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: none;
+  width: 34px;
+  padding-right: 4px;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: #121b2e;
+  box-shadow: 0 3px 0 #121b2e; /* couvre l'espace entre deux rangs */
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-seats {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 3px;
+}
+
+.seat-dot {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 5px 5px 3px 3px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.seat-dot.libre {
+  background: var(--seat, #4fa3f7);
+  color: #0d1424;
+}
+
+.seat-dot.prise {
+  background: #2b2f38;
+  color: rgba(255, 255, 255, 0.35);
+  cursor: not-allowed;
+}
+
+.seat-dot.moi {
+  background: #22d3ee;
+  color: #0d1424;
+}
+
+.seat-dot.picked {
+  background: #ff7a1a;
+  border-color: #fff;
+  color: #0d1424;
+}
+
+.seat-dot:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+}
+
+.seat-dot.sample {
+  width: 16px;
+  height: 16px;
+  cursor: default;
+}
+
+.pitch-side {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  opacity: 0.6;
+}
+
+@media (max-width: 640px) {
+  .seat-dot {
+    width: 26px;
+    height: 26px;
+    font-size: 10px;
+  }
+}
