@@ -105,6 +105,50 @@ button:focus-visible {
   cursor: pointer;
 }
 
+/* Choix du match */
+.match-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.match-picker span {
+  opacity: 0.7;
+}
+
+.match-picker select {
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(13, 20, 36, 0.85);
+  color: #fff;
+  font: inherit;
+}
+
+.offline {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(255, 170, 60, 0.18);
+  border: 1px solid rgba(255, 170, 60, 0.5);
+  font-size: 13px;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #b4232f;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 /* Panneaux */
 .panel {
   position: absolute;
@@ -198,6 +242,11 @@ button:focus-visible {
   color: #ff9a8a;
 }
 
+.status.mine {
+  color: #22d3ee;
+  font-weight: 600;
+}
+
 .seat button {
   margin-top: 10px;
   width: 100%;
@@ -209,6 +258,13 @@ button:focus-visible {
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
+}
+
+.seat button.secondary {
+  margin-top: 8px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-weight: 600;
 }
 
 .hint {

@@ -1,0 +1,13 @@
+# API ESTADIOSO sous Apache : toutes les adresses /api/v1/... passent par index.php
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # lib/ n'est lu que par PHP
+    RewriteRule ^lib(/|$) - [F,L]
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE application/json
+</IfModule>

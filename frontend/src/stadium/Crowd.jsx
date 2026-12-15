@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
-// Le public : un spectateur assis sur chaque place déjà vendue.
+// Le public : un spectateur assis sur chaque place vendue.
 // Torse et tête séparés, pour un maillot aux couleurs du club et des teintes de peau variées.
 const torso = new THREE.BoxGeometry(0.4, 0.5, 0.26)
 torso.translate(0, 0.62, 0)
@@ -21,7 +21,7 @@ export function Crowd({ blocks, palette, density = 1, focus = null }) {
     let n = 0
     for (const block of blocks) {
       for (const seat of block.seats) {
-        if (!seat.reserved) continue
+        if (seat.status !== 'vendu') continue
         n++
         if (density < 1 && (n * 7919) % 100 >= density * 100) continue
         if (focus) {
@@ -41,6 +41,8 @@ export function Crowd({ blocks, palette, density = 1, focus = null }) {
   )
 
   useLayoutEffect(() => {
+    // personne dans les tribunes (chargement en cours) : rien à placer
+    if (!torsos.current || !heads.current) return
     const m = new THREE.Matrix4()
     const c = new THREE.Color()
     people.forEach((seat, i) => {

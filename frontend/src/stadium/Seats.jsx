@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { CATEGORIES, STATUS_COLORS } from './data.js'
+import { CATEGORIES, isTaken, STATUS_COLORS } from './data.js'
 
 // Un siège = une assise + un dossier, fusionnés en une seule géométrie.
 // Il regarde vers -z ; le dossier est derrière, vers +z.
@@ -25,7 +25,8 @@ export const SeatBlock = memo(function SeatBlock({ block, view, selectedId, onHo
   function paint(i) {
     const seat = block.seats[i]
     let hex = seat.realColor
-    if (view === 'billetterie') hex = seat.reserved ? STATUS_COLORS.reserved : CATEGORIES[block.category].color
+    if (view === 'billetterie') hex = isTaken(seat) ? STATUS_COLORS.reserved : CATEGORIES[block.category].color
+    if (seat.status === 'moi') hex = STATUS_COLORS.mine
     if (seat.id === selectedId) hex = STATUS_COLORS.selected
     else if (i === hovered.current) hex = STATUS_COLORS.hover
     mesh.current.setColorAt(i, color.set(hex))
@@ -68,7 +69,7 @@ export const SeatBlock = memo(function SeatBlock({ block, view, selectedId, onHo
         if (e.instanceId === hovered.current) return
         setHovered(e.instanceId)
         const seat = block.seats[e.instanceId]
-        document.body.style.cursor = seat.reserved ? 'not-allowed' : 'pointer'
+        document.body.style.cursor = isTaken(seat) ? 'not-allowed' : 'pointer'
         onHover({ seat, block })
       }}
       onPointerOut={() => {
@@ -80,7 +81,7 @@ export const SeatBlock = memo(function SeatBlock({ block, view, selectedId, onHo
         e.stopPropagation()
         if (e.delta > 4) return // c'était un glisser pour tourner, pas un clic
         const seat = block.seats[e.instanceId]
-        if (seat.reserved) return
+        if (isTaken(seat)) return
         onSelect({ seat, block })
       }}
     >

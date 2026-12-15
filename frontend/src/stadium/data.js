@@ -20,9 +20,13 @@ export const CATEGORIES = {
 
 export const STATUS_COLORS = {
   reserved: '#2b2f38',
+  mine: '#22d3ee',
   hover: '#ffffff',
   selected: '#ff7a1a',
 }
+
+// État d'une place : 'libre', 'vendu', 'bloque' (par quelqu'un d'autre) ou 'moi' (bloquée pour vous)
+export const isTaken = (seat) => seat.status === 'vendu' || seat.status === 'bloque'
 
 function categoryFor(level, x, z) {
   const ax = Math.abs(x)
@@ -89,7 +93,6 @@ function realColor(stadium, tier, row, u, category, y, maxY, random) {
 }
 
 export function buildBlocks(stadium) {
-  const random = mulberry32(stadium.id.length * 7919 + 2026)
   const mosaicRandom = mulberry32(99)
   const blocks = new Map()
   const top = stadium.tiers[stadium.tiers.length - 1]
@@ -118,11 +121,13 @@ export function buildBlocks(stadium) {
         let block = blocks.get(number)
         if (!block) {
           const middle = pointAt(curve, start + (k + 0.5) * sectorLength)
+          const stand = standName(stadium.shape, middle.x, middle.z)
           block = {
             id: String(number),
             number,
             level: tier.level,
-            label: `${standName(stadium.shape, middle.x, middle.z)} · Niveau ${tier.level} · Bloc ${number}`,
+            stand,
+            label: `${stand} · Niveau ${tier.level} · Bloc ${number}`,
             category: categoryFor(tier.level, middle.x, middle.z),
             seats: [],
             rowCounters: {},
@@ -142,7 +147,7 @@ export function buildBlocks(stadium) {
           number: seatNumber,
           position: [p.x, y, p.z],
           rotationY: Math.atan2(-inwardX, -inwardZ),
-          reserved: random() < 0.42,
+          status: 'libre',
           realColor: realColor(stadium, tier, r, along - northCenter, block.category, y, maxY, mosaicRandom),
         })
       }
@@ -152,5 +157,33 @@ export function buildBlocks(stadium) {
   return [...blocks.values()].map((block) => {
     delete block.rowCounters
     return block
+  })
+}
+
+// Hors ligne (API injoignable) : on simule des ventes pour que le stade ne soit pas vide.
+export function simulateSales(blocks, share = 0.42) {
+  const random = mulberry32(2026)
+  return blocks.map((block) => ({
+    ...block,
+    seats: block.seats.map((seat) => ({ ...seat, status: random() < share ? 'vendu' : 'libre' })),
+  }))
+}
+
+// En ligne : l'API renvoie, pour chaque rang (« 105-R12 »), une chaîne d'un caractère par place :
+// 0 libre, 1 vendue, 2 bloquée par quelqu'un d'autre, 3 bloquée pour vous.
+const STATUS_BY_CODE = { 0: 'libre', 1: 'vendu', 2: 'bloque', 3: 'moi' }
+
+export function applySeatState(blocks, etat) {
+  return blocks.map((block) => {
+    let changed = false
+    const seats = block.seats.map((seat) => {
+      const row = etat[`${block.number}-R${seat.row}`]
+      const status = (row && STATUS_BY_CODE[row[seat.number - 1]]) || 'libre'
+      if (status === seat.status) return seat
+      changed = true
+      return { ...seat, status }
+    })
+    // un bloc sans changement garde le même objet : React ne le redessine pas
+    return changed ? { ...block, seats } : block
   })
 }
