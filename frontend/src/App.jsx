@@ -1,87 +1,111 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import { Stadium } from './stadium/Stadium.jsx'
 import { Lighting } from './stadium/Lighting.jsx'
 import { CameraRig } from './stadium/CameraRig.jsx'
-import { CATEGORIES, INTRO_POSITION, isTaken, STATUS_COLORS } from './stadium/data.js'
+import { CATEGORIES, INTRO_POSITION, isTaken } from './stadium/data.js'
 import { STADIUMS } from './stadium/stadiums.js'
 import { useBilletterie } from './useBilletterie.js'
+import { MAX_SEATS, SeatChoice } from './components/SeatChoice.jsx'
+import { SeatPanel } from './components/SeatPanel.jsx'
+import { WebGLBoundary } from './components/WebGLBoundary.jsx'
+import { Plan2D } from './plan/Plan2D.jsx'
+import { formatKickoff, matchName } from './format.js'
+import { useStoredState, useTitle } from './hooks.js'
+import { findBestSeats } from './seating.js'
+import { useNotices } from './session/contexts.js'
+import { webglAvailable } from './webgl.js'
 import './App.css'
 
-const formatPrice = (amount) => `${new Intl.NumberFormat('fr-FR').format(amount)} MAD`
-const formatKickoff = (text) =>
-  new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(text.replace(' ', 'T')))
-const matchName = (m) => `${m.domicile.nom} – ${m.exterieur.nom}`
-
-// Téléphone ou petit écran : on démarre en mode économie
+// Téléphone ou petit écran : on démarre en mode économie, sur le plan 2D
 const smallDevice = () => window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820
 
-function Countdown({ deadline }) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [])
-  const seconds = Math.max(0, Math.round((deadline - now) / 1000))
-  return (
-    <>
-      {Math.floor(seconds / 60)} min {String(seconds % 60).padStart(2, '0')} s
-    </>
-  )
-}
-
-function SeatInfo({ info, price }) {
-  const { seat, block } = info
-  const category = CATEGORIES[block.category]
-  return (
-    <>
-      <h2>{block.label}</h2>
-      <p>
-        Rang {seat.row} · Place {seat.number}
-      </p>
-      <p>
-        <span className="dot" style={{ background: category.color }} />
-        {category.label} · {formatPrice(price)}
-      </p>
-    </>
-  )
-}
-
+// Page du stade : choix du stade et du match, stade 3D ou plan 2D, choix des places.
+// Le stade et le match sont dans l'adresse (/?stade=rubis&match=1) ; les réglages d'affichage
+// sont gardés le temps de l'onglet, pour les retrouver en revenant du panier.
+// Le plan 2D remplace le stade 3D si WebGL manque ; il est proposé d'office sur petit écran.
 export default function App() {
-  const [stadiumId, setStadiumId] = useState(STADIUMS[0].id)
-  const stadium = STADIUMS.find((s) => s.id === stadiumId)
-  const billetterie = useBilletterie(stadium)
+  const [params, setParams] = useSearchParams()
+  const stadium = STADIUMS.find((s) => s.id === params.get('stade')) ?? STADIUMS[0]
+  const billetterie = useBilletterie(stadium, Number(params.get('match')) || null)
   const { blocks, categories, cart, match, online } = billetterie
+  const { notify } = useNotices()
   const [hovered, setHovered] = useState(null)
   const [selected, setSelected] = useState(null)
-  const [night, setNight] = useState(true)
-  const [view, setView] = useState('reelle')
-  const [quality, setQuality] = useState(() => (smallDevice() ? 'economie' : 'haute'))
+  const [proposal, setProposal] = useState(null) // meilleures places : { blockId, ids }
+  const [night, setNight] = useStoredState('estadioso.nuit', true)
+  const [view, setView] = useStoredState('estadioso.vue', 'reelle')
+  const [quality, setQuality] = useStoredState('estadioso.qualite', () => (smallDevice() ? 'economie' : 'haute'))
+  const [filter, setFilter] = useStoredState('estadioso.categorie', null)
+  const [count, setCount] = useStoredState('estadioso.nombre', 2)
+  const [mode, setMode] = useStoredState('estadioso.affichage', () =>
+    webglAvailable() && !smallDevice() ? '3d' : '2d',
+  )
+  const [glFailed, setGlFailed] = useState(false)
+  const [openBlockId, setOpenBlockId] = useState(null) // plan 2D : bloc dont on voit les places
+  const webgl = webglAvailable() && !glFailed
+  const in3d = webgl && mode === '3d'
   const autoAdjusted = useRef(false)
+  useTitle(match ? matchName(match) : stadium.name)
 
   const onHover = useCallback((info) => setHovered(info), [])
-  const onSelect = useCallback((info) => setSelected(info), [])
+  const onSelect = useCallback((info) => {
+    setProposal(null)
+    setSelected(info)
+  }, [])
   const priceOf = (category) => categories?.[category]?.prix ?? CATEGORIES[category].price
 
-  function chooseStadium(id) {
+  function backToOverview() {
     setSelected(null)
-    setHovered(null)
-    setStadiumId(id)
+    setProposal(null)
   }
 
-  // Échap : retour à la vue d'ensemble
+  function chooseStadium(id) {
+    backToOverview()
+    setHovered(null)
+    setOpenBlockId(null)
+    setParams({ stade: id }, { replace: true })
+  }
+
+  // Plan 2D ou stade 3D ; la place choisie suit d'une vue à l'autre
+  function chooseMode(next) {
+    if (next === '2d' && selected) setOpenBlockId(selected.block.id)
+    setHovered(null)
+    setMode(next)
+  }
+
+  function onWebGLError() {
+    setGlFailed(true)
+    notify("Le stade 3D n'a pas pu s'afficher sur cet appareil : voici le plan 2D.", { type: 'info' })
+  }
+
+  function chooseMatch(id) {
+    backToOverview()
+    setParams({ stade: stadium.id, match: String(id) }, { replace: true })
+  }
+
+  function chooseFilter(category) {
+    setFilter(category)
+    setProposal(null)
+  }
+
+  // Échap : retour à la vue d'ensemble (sur le plan 2D : d'abord la place, puis le bloc)
+  const somethingPicked = Boolean(selected || proposal)
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && setSelected(null)
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      if (somethingPicked) {
+        setSelected(null)
+        setProposal(null)
+      } else {
+        setOpenBlockId(null)
+      }
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [somethingPicked])
 
   // La place choisie, dans son état le plus récent (l'API peut l'avoir changée)
   const current = useMemo(() => {
@@ -90,7 +114,14 @@ export default function App() {
     const seat = block?.seats.find((s) => s.id === selected.seat.id)
     return seat ? { seat, block } : selected
   }, [selected, blocks])
-  const cartEntry = current && cart.find((c) => c.place === current.seat.id)
+
+  // Les places proposées, dans leur état le plus récent
+  const proposed = useMemo(() => {
+    const block = proposal && blocks.find((b) => b.id === proposal.blockId)
+    if (!block) return null
+    return { block, seats: proposal.ids.map((id) => block.seats.find((s) => s.id === id)).filter(Boolean) }
+  }, [proposal, blocks])
+  const highlighted = useMemo(() => proposal && { blockId: proposal.blockId, ids: new Set(proposal.ids) }, [proposal])
 
   // Places au total et places libres par catégorie, pour la légende
   const stats = useMemo(() => {
@@ -103,37 +134,107 @@ export default function App() {
     return { free, total }
   }, [blocks])
 
-  return (
-    <div className="app">
-      <Canvas shadows camera={{ position: INTRO_POSITION, fov: 45, near: 0.1, far: 3000 }} dpr={quality === 'haute' ? [1, 1.5] : 1}>
-        {/* si l'appareil peine, on passe tout seul en mode économie (une seule fois) */}
-        <PerformanceMonitor
-          onDecline={() => {
-            if (autoAdjusted.current) return
-            autoAdjusted.current = true
-            setQuality('economie')
-          }}
-        />
-        <Lighting stadium={stadium} night={night} quality={quality} />
-        <Stadium
-          stadium={stadium}
-          blocks={blocks}
-          view={view}
-          night={night}
-          quality={quality}
-          selectedId={selected?.seat.id ?? null}
-          focus={selected?.seat.position ?? null}
-          onHover={onHover}
-          onSelect={onSelect}
-        />
-        <OrbitControls makeDefault enablePan={false} enableDamping />
-        <CameraRig key={stadium.id} seat={selected?.seat.position ?? null} overview={stadium.overview} />
-      </Canvas>
+  // N places libres côte à côte, les plus centrées et à mi-hauteur ; vue depuis la première
+  function showBestSeats() {
+    const found = findBestSeats(stadium, blocks, { count, category: filter })
+    if (!found) {
+      const where = filter ? ` en ${CATEGORIES[filter].label}` : ''
+      notify(
+        `Aucun groupe de ${count} places libres côte à côte${where}. Essayez avec moins de places ou une autre catégorie.`,
+        { type: 'info' },
+      )
+      return
+    }
+    setHovered(null)
+    setProposal({ blockId: found.block.id, ids: found.seats.map((s) => s.id) })
+    setSelected({ seat: found.seats[0], block: found.block })
+    setOpenBlockId(found.block.id)
+  }
 
-      <header className="topbar">
-        <div className="brand">
-          ESTADIOSO <span>Prototype 3D</span>
-        </div>
+  async function hold(ids) {
+    // l'API refuserait au-delà de 6 : on prévient avant de bloquer une partie des places
+    if (cart.length + ids.length > MAX_SEATS) {
+      notify(
+        `Vous avez déjà ${cart.length} place${cart.length > 1 ? 's' : ''} pour ce match : ${MAX_SEATS} au maximum par panier.`,
+        { type: 'erreur' },
+      )
+      return
+    }
+    await billetterie.hold(ids)
+  }
+
+  const free = Object.fromEntries(
+    Object.keys(CATEGORIES).map((key) => [key, categories?.[key]?.libres ?? stats.free[key] ?? 0]),
+  )
+  const prices = Object.fromEntries(Object.keys(CATEGORIES).map((key) => [key, priceOf(key)]))
+
+  const title = (
+    <h3>
+      {match ? matchName(match) : stadium.name} · {stats.total.toLocaleString('fr-FR')} places
+    </h3>
+  )
+  const choice = (
+    <SeatChoice
+      prices={prices}
+      free={free}
+      filter={filter}
+      onFilter={chooseFilter}
+      count={count}
+      onCount={setCount}
+      onBest={showBestSeats}
+      cartCount={cart.length}
+    />
+  )
+  const seatPanelProps = {
+    current,
+    proposed,
+    priceOf,
+    cart,
+    online,
+    onHold: hold,
+    onRelease: billetterie.release,
+    onBack: backToOverview,
+  }
+
+  return (
+    <main
+      id="contenu"
+      tabIndex={-1}
+      className={in3d ? 'app' : 'app-2d'}
+      aria-label="Stade et choix des places"
+    >
+      {in3d && (
+        <WebGLBoundary onError={onWebGLError}>
+          <Canvas shadows camera={{ position: INTRO_POSITION, fov: 45, near: 0.1, far: 3000 }} dpr={quality === 'haute' ? [1, 1.5] : 1}>
+            {/* si l'appareil peine, on passe tout seul en mode économie (une seule fois) */}
+            <PerformanceMonitor
+              onDecline={() => {
+                if (autoAdjusted.current) return
+                autoAdjusted.current = true
+                setQuality('economie')
+              }}
+            />
+            <Lighting stadium={stadium} night={night} quality={quality} />
+            <Stadium
+              stadium={stadium}
+              blocks={blocks}
+              view={view}
+              night={night}
+              quality={quality}
+              selectedId={selected?.seat.id ?? null}
+              highlighted={highlighted}
+              category={filter}
+              focus={selected?.seat.position ?? null}
+              onHover={onHover}
+              onSelect={onSelect}
+            />
+            <OrbitControls makeDefault enablePan={false} enableDamping />
+            <CameraRig key={stadium.id} seat={selected?.seat.position ?? null} overview={stadium.overview} />
+          </Canvas>
+        </WebGLBoundary>
+      )}
+
+      <div className="topbar">
         <nav className="stadiums" aria-label="Choisir le stade">
           {STADIUMS.map((s) => (
             <button
@@ -151,13 +252,7 @@ export default function App() {
         {billetterie.matches.length > 0 && (
           <label className="match-picker">
             <span>Match</span>
-            <select
-              value={match?.id ?? ''}
-              onChange={(e) => {
-                setSelected(null)
-                billetterie.chooseMatch(Number(e.target.value))
-              }}
-            >
+            <select value={match?.id ?? ''} onChange={(e) => chooseMatch(Number(e.target.value))}>
               {billetterie.matches.map((m) => (
                 <option key={m.id} value={m.id}>
                   {matchName(m)} · {formatKickoff(m.coup_envoi)}
@@ -167,111 +262,98 @@ export default function App() {
           </label>
         )}
         <div className="toggles">
-          <div className="segmented" role="group" aria-label="Couleurs des sièges">
-            <button type="button" aria-pressed={view === 'reelle'} onClick={() => setView('reelle')}>
-              Vue réelle
+          <div className="segmented" role="group" aria-label="Affichage du stade">
+            <button
+              type="button"
+              aria-pressed={in3d}
+              disabled={!webgl}
+              title={webgl ? undefined : "WebGL n'est pas disponible dans ce navigateur"}
+              onClick={() => chooseMode('3d')}
+            >
+              Stade 3D
             </button>
-            <button type="button" aria-pressed={view === 'billetterie'} onClick={() => setView('billetterie')}>
-              Vue billetterie
+            <button type="button" aria-pressed={!in3d} onClick={() => chooseMode('2d')}>
+              Plan 2D
             </button>
           </div>
-          <button type="button" className="pill" onClick={() => setNight((n) => !n)}>
-            {night ? '☀ Jour' : '☾ Nuit'}
-          </button>
-          <button
-            type="button"
-            className="pill"
-            onClick={() => setQuality((q) => (q === 'haute' ? 'economie' : 'haute'))}
-          >
-            Qualité : {quality === 'haute' ? 'haute' : 'économie'}
-          </button>
+          {in3d && (
+            <>
+              <div className="segmented" role="group" aria-label="Couleurs des sièges">
+                <button type="button" aria-pressed={view === 'reelle'} onClick={() => setView('reelle')}>
+                  Vue réelle
+                </button>
+                <button type="button" aria-pressed={view === 'billetterie'} onClick={() => setView('billetterie')}>
+                  Vue billetterie
+                </button>
+              </div>
+              <button type="button" className="pill" onClick={() => setNight((n) => !n)}>
+                {night ? '☀ Jour' : '☾ Nuit'}
+              </button>
+              <button
+                type="button"
+                className="pill"
+                onClick={() => setQuality((q) => (q === 'haute' ? 'economie' : 'haute'))}
+              >
+                Qualité : {quality === 'haute' ? 'haute' : 'économie'}
+              </button>
+            </>
+          )}
         </div>
+        {!webgl && (
+          <p className="offline" role="status">
+            Stade 3D indisponible sur cet appareil (WebGL) : le plan 2D le remplace.
+          </p>
+        )}
         {online === false && (
           <p className="offline" role="status">
             Mode démo hors ligne : l'API ne répond pas, les places vendues sont simulées.
           </p>
         )}
-      </header>
+      </div>
 
-      <aside className="panel legend">
-        <h3>
-          {match ? matchName(match) : stadium.name} · {stats.total.toLocaleString('fr-FR')} places
-        </h3>
-        <ul>
-          {Object.entries(CATEGORIES).map(([key, category]) => (
-            <li key={key}>
-              <span className="dot" style={{ background: category.color }} />
-              <span className="grow">{category.label}</span>
-              <span>{formatPrice(priceOf(key))}</span>
-              <span className="muted">
-                {(categories?.[key]?.libres ?? stats.free[key] ?? 0).toLocaleString('fr-FR')} libres
-              </span>
-            </li>
-          ))}
-          <li>
-            <span className="dot" style={{ background: STATUS_COLORS.reserved }} />
-            <span className="grow">Déjà prise</span>
-          </li>
-          <li>
-            <span className="dot" style={{ background: STATUS_COLORS.mine }} />
-            <span className="grow">Bloquée pour vous</span>
-            {cart.length > 0 && <span className="muted">{cart.length} dans le panier</span>}
-          </li>
-        </ul>
-        {view === 'reelle' && (
-          <p className="note">Vue réelle : les sièges ont les couleurs du stade. La vue billetterie montre les catégories.</p>
-        )}
-      </aside>
-
-      {current ? (
-        <aside className="panel seat">
-          <p className="eyebrow">Vue depuis votre place</p>
-          <SeatInfo info={current} price={priceOf(current.block.category)} />
-          {current.seat.status === 'moi' && cartEntry && (
-            <p className="status mine">
-              Bloquée pour vous · encore <Countdown deadline={cartEntry.deadline} />
-            </p>
-          )}
-          {isTaken(current.seat) && <p className="status reserved">Cette place vient d'être prise.</p>}
-          <p className="muted">Glissez pour regarder autour de vous · Échap pour revenir</p>
-          {online && current.seat.status === 'libre' && (
-            <button type="button" onClick={() => billetterie.hold(current.seat.id)}>
-              Bloquer cette place 10 min
-            </button>
-          )}
-          {online && current.seat.status === 'moi' && (
-            <button type="button" className="secondary" onClick={() => billetterie.release(current.seat.id)}>
-              Libérer la place
-            </button>
-          )}
-          <button type="button" className="secondary" onClick={() => setSelected(null)}>
-            Retour au stade
-          </button>
-        </aside>
-      ) : (
-        hovered && (
-          <aside className="panel seat">
-            <SeatInfo info={hovered} price={priceOf(hovered.block.category)} />
-            <p className={isTaken(hovered.seat) ? 'status reserved' : 'status free'}>
-              {isTaken(hovered.seat)
-                ? 'Déjà prise'
-                : hovered.seat.status === 'moi'
-                  ? 'Bloquée pour vous · cliquez pour la voir'
-                  : 'Libre · cliquez pour voir depuis cette place'}
-            </p>
+      {in3d ? (
+        <>
+          <aside className="panel legend" aria-label="Choix des places">
+            {title}
+            {choice}
+            {view === 'reelle' && (
+              <p className="note">Vue réelle : les sièges ont les couleurs du stade. La vue billetterie montre les catégories.</p>
+            )}
           </aside>
-        )
-      )}
 
-      {billetterie.message && (
-        <p className="toast" role="alert">
-          {billetterie.message}
-        </p>
-      )}
+          <SeatPanel {...seatPanelProps} hovered={hovered} in3d />
 
-      {!selected && !hovered && (
-        <p className="hint">Glissez pour tourner autour du stade · molette pour zoomer · survolez un siège</p>
+          {!selected && !hovered && (
+            <p className="hint">Glissez pour tourner autour du stade · molette pour zoomer · survolez un siège</p>
+          )}
+        </>
+      ) : (
+        <div className="plan-layout">
+          <section className="plan-main" aria-label="Plan 2D du stade">
+            <Plan2D
+              stadium={stadium}
+              blocks={blocks}
+              category={filter}
+              selected={current}
+              highlighted={highlighted}
+              openBlockId={openBlockId}
+              priceOf={priceOf}
+              onOpenBlock={setOpenBlockId}
+              onSelectSeat={onSelect}
+            />
+          </section>
+          <aside className="panel-2d choice" aria-label="Choix des places">
+            {title}
+            {choice}
+          </aside>
+          <SeatPanel
+            {...seatPanelProps}
+            in3d={false}
+            className="panel-2d seat seat-2d"
+            onViewIn3d={webgl && current ? () => chooseMode('3d') : undefined}
+          />
+        </div>
       )}
-    </div>
+    </main>
   )
 }

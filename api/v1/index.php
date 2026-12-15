@@ -47,6 +47,7 @@ $routes = [
     ['GET', '#^/matchs/(\d+)/places$#', 'route_places'],
     ['POST', '#^/matchs/(\d+)/blocages$#', 'route_bloquer'],
     ['DELETE', '#^/matchs/(\d+)/blocages/([0-9A-Z-]+)$#', 'route_liberer'],
+    ['GET', '#^/panier$#', 'route_panier'],
     ['GET', '#^/auth/moi$#', 'route_moi'],
     ['POST', '#^/auth/inscription$#', 'route_inscription'],
     ['POST', '#^/auth/connexion$#', 'route_connexion'],

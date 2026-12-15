@@ -13,10 +13,13 @@ const seatGeometry = (() => {
   return mergeGeometries([pan, back])
 })()
 const seatMaterial = new THREE.MeshStandardMaterial({ roughness: 0.38 })
+const DIMMED = 0.22 // luminosité des sièges des catégories écartées par le filtre
 
 // Un bloc de sièges = un seul objet 3D, avec une couleur par siège.
 // view : 'reelle' (couleurs du stade) ou 'billetterie' (catégories et places prises)
-export const SeatBlock = memo(function SeatBlock({ block, view, selectedId, onHover, onSelect }) {
+// dimmed : le bloc n'est pas de la catégorie filtrée, ses sièges sont assombris
+// highlighted : places proposées (meilleures places libres), de la couleur de la place choisie
+export const SeatBlock = memo(function SeatBlock({ block, view, selectedId, highlighted, dimmed, onHover, onSelect }) {
   const mesh = useRef(null)
   const hovered = useRef(-1)
   const colors = useMemo(() => new Float32Array(block.seats.length * 3), [block])
@@ -24,12 +27,16 @@ export const SeatBlock = memo(function SeatBlock({ block, view, selectedId, onHo
 
   function paint(i) {
     const seat = block.seats[i]
+    const picked = seat.id === selectedId || highlighted?.has(seat.id)
     let hex = seat.realColor
     if (view === 'billetterie') hex = isTaken(seat) ? STATUS_COLORS.reserved : CATEGORIES[block.category].color
     if (seat.status === 'moi') hex = STATUS_COLORS.mine
-    if (seat.id === selectedId) hex = STATUS_COLORS.selected
+    if (picked) hex = STATUS_COLORS.selected
     else if (i === hovered.current) hex = STATUS_COLORS.hover
-    mesh.current.setColorAt(i, color.set(hex))
+    color.set(hex)
+    // filtre par catégorie : les autres s'effacent, sauf vos places, la place choisie et le siège survolé
+    if (dimmed && !picked && i !== hovered.current && seat.status !== 'moi') color.multiplyScalar(DIMMED)
+    mesh.current.setColorAt(i, color)
   }
 
   // Position et orientation de chaque siège, une seule fois

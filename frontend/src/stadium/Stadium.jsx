@@ -13,6 +13,8 @@ export const Stadium = memo(function Stadium({
   night,
   quality,
   selectedId,
+  highlighted = null,
+  category = null,
   focus,
   onHover,
   onSelect,
@@ -42,6 +44,8 @@ export const Stadium = memo(function Stadium({
           block={block}
           view={view}
           selectedId={selectedId}
+          highlighted={highlighted?.blockId === block.id ? highlighted.ids : null}
+          dimmed={category !== null && block.category !== category}
           onHover={onHover}
           onSelect={onSelect}
         />

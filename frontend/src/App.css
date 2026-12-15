@@ -3,38 +3,18 @@
   inset: 0;
 }
 
-button {
-  font: inherit;
-  color: inherit;
+.app:focus {
+  outline: none;
 }
 
-button:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
-}
-
-/* Barre du haut : marque, choix du stade, réglages */
+/* Barre du haut (sous l'en-tête du site) : choix du stade et du match, réglages */
 .topbar {
   position: absolute;
-  top: 16px;
+  top: calc(var(--header-h) + 12px);
   left: 20px;
   display: grid;
   gap: 10px;
   max-width: calc(100% - 360px);
-}
-
-.brand {
-  font-weight: 800;
-  font-size: 22px;
-  letter-spacing: 0.08em;
-}
-
-.brand span {
-  margin-left: 8px;
-  font-weight: 500;
-  font-size: 13px;
-  letter-spacing: 0;
-  opacity: 0.6;
 }
 
 .stadiums {
@@ -96,6 +76,11 @@ button:focus-visible {
   font-weight: 700;
 }
 
+.segmented button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .pill {
   padding: 7px 14px;
   border: 1px solid rgba(255, 255, 255, 0.25);
@@ -135,20 +120,6 @@ button:focus-visible {
   font-size: 13px;
 }
 
-.toast {
-  position: absolute;
-  left: 50%;
-  top: 20px;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: #b4232f;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-}
-
 /* Panneaux */
 .panel {
   position: absolute;
@@ -160,7 +131,7 @@ button:focus-visible {
 }
 
 .legend {
-  top: 16px;
+  top: calc(var(--header-h) + 12px);
   right: 20px;
   width: 310px;
 }
@@ -186,6 +157,96 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* Choix des places : puces de catégorie (filtre), états, meilleures places */
+.chips {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: #ff7a1a;
+  background: rgba(255, 122, 26, 0.16);
+}
+
+.chip.all {
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chip .free {
+  min-width: 84px;
+  font-size: 13px;
+  text-align: right;
+}
+
+.legend .statuses,
+.choice .statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+}
+
+.best {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.best label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.best label span {
+  opacity: 0.75;
+}
+
+.best select {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  background: rgba(13, 20, 36, 0.9);
+  color: #fff;
+  font: inherit;
+}
+
+.best-button {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: #ff7a1a;
+  color: #0d1424;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .note {
@@ -254,15 +315,25 @@ button:focus-visible {
   border: 0;
   border-radius: 8px;
   background: #ff7a1a;
-  color: #fff;
+  color: #0d1424;
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
 }
 
+.button-note {
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.seat .status a {
+  color: inherit;
+}
+
 .seat button.secondary {
   margin-top: 8px;
   background: transparent;
+  color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.3);
   font-weight: 600;
 }
@@ -276,6 +347,79 @@ button:focus-visible {
   font-size: 14px;
   opacity: 0.7;
   pointer-events: none;
+}
+
+/* Plan 2D : page qui défile, plan à gauche, choix des places et place choisie à droite */
+.app-2d {
+  padding: 14px 20px 28px;
+}
+
+.app-2d:focus {
+  outline: none;
+}
+
+.app-2d .topbar {
+  position: static;
+  max-width: none;
+  margin-bottom: 14px;
+}
+
+.plan-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-areas:
+    'plan choice'
+    'plan seat';
+  grid-template-rows: auto 1fr;
+  gap: 14px 16px;
+  align-items: start;
+}
+
+.plan-main {
+  grid-area: plan;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: #121b2e;
+  min-width: 0;
+}
+
+.panel-2d {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: rgba(13, 20, 36, 0.92);
+}
+
+.choice {
+  grid-area: choice;
+}
+
+.choice h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+
+.choice .statuses {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seat-2d {
+  grid-area: seat;
+  width: auto;
+  position: sticky;
+  top: calc(var(--header-h) + 12px);
+  /* annule les décalages du panneau flottant de la 3D : collant, ils le feraient remonter */
+  right: auto;
+  bottom: auto;
+  left: auto;
+  z-index: 5; /* au-dessus des étiquettes de rang collantes de la grille */
+  background: #0d1424;
 }
 
 /* Téléphones : la légende passe sous la barre du haut, en plus petit */
@@ -304,10 +448,74 @@ button:focus-visible {
     display: none;
   }
 
+  .chips {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .chip {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .chip.all {
+    grid-column: 1 / -1;
+  }
+
+  .chip .price,
+  .chip .free {
+    min-width: 0;
+    font-size: 11px;
+    text-align: left;
+  }
+
+  .legend .statuses {
+    font-size: 12px;
+  }
+
+  /* une place est choisie : son panneau prend la place du choix des places */
+  .app:has(.seat) .legend {
+    display: none;
+  }
+
   .seat {
     left: 20px;
     right: 20px;
-    bottom: 150px;
+    bottom: 20px;
     width: auto;
+  }
+
+  /* plan 2D : choix des places, plan, puis la place choisie collée en bas de l'écran */
+  .app-2d {
+    padding: 12px 12px 0;
+  }
+
+  .plan-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'choice'
+      'plan'
+      'seat';
+    grid-template-rows: auto;
+  }
+
+  .plan-main {
+    padding: 10px;
+  }
+
+  .seat-2d {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: auto;
+    margin: 0 -12px;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .seat-2d .muted,
+  .seat-2d .eyebrow {
+    display: none;
   }
 }

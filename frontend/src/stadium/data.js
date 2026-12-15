@@ -3,6 +3,9 @@
 import { pointAt, sampleCurve } from './geometry.js'
 import { FONT } from './stadiums.js'
 
+// Catégories et couleurs d'état : dans un fichier à part, sans three.js, pour les pages sans 3D
+export { CATEGORIES, STATUS_COLORS } from './categories.js'
+
 export const PITCH = { length: 105, width: 68 } // mètres
 
 export const SECTORS = 24 // blocs par niveau
@@ -10,20 +13,6 @@ export const AISLE = 1.1 // largeur des escaliers entre deux blocs (m)
 export const SEAT_SPACING = 0.55 // largeur d'une place (m)
 export const EYE_HEIGHT = 1.15 // hauteur des yeux d'un spectateur assis (m)
 export const INTRO_POSITION = [330, 230, 430] // caméra au chargement, avant le travelling d'entrée
-
-export const CATEGORIES = {
-  vip: { label: 'VIP', price: 1200, color: '#f2c14e' },
-  premium: { label: 'Premium', price: 800, color: '#b48cf7' },
-  standard: { label: 'Standard', price: 400, color: '#4fa3f7' },
-  eco: { label: 'Économique', price: 200, color: '#43d08a' },
-}
-
-export const STATUS_COLORS = {
-  reserved: '#2b2f38',
-  mine: '#22d3ee',
-  hover: '#ffffff',
-  selected: '#ff7a1a',
-}
 
 // État d'une place : 'libre', 'vendu', 'bloque' (par quelqu'un d'autre) ou 'moi' (bloquée pour vous)
 export const isTaken = (seat) => seat.status === 'vendu' || seat.status === 'bloque'

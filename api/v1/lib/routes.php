@@ -295,38 +295,91 @@ function route_deconnexion(): void
     json_response(204, null);
 }
 
-// ---------- Commandes (paiement simulé) ----------
+// ---------- Panier : toutes les places bloquées de la session ----------
 
-function route_commander(): void
+// Colonnes et jointures qui décrivent une place réservée : bloc, tribune, catégorie et prix du match.
+// Le prix est le tarif de la catégorie pour ce match (table tarifs).
+const SEAT_DETAILS_COLUMNS = 'r.bloc, r.rang, r.place, b.niveau, b.tribune, b.categorie_id,
+        c.libelle AS categorie_libelle, t.prix';
+const SEAT_DETAILS_JOINS = 'JOIN matchs m ON m.id = r.match_id
+         JOIN blocs b ON b.stade_id = m.stade_id AND b.numero = r.bloc
+         JOIN categories c ON c.id = b.categorie_id
+         JOIN tarifs t ON t.match_id = r.match_id AND t.categorie_id = b.categorie_id';
+
+function seat_details(array $row): array
 {
-    $userId = require_user();
-    $matchId = (int) (json_input()['match_id'] ?? 0);
-    $match = find_match($matchId);
+    return [
+        'place' => seat_code($row),
+        'bloc' => (int) $row['bloc'],
+        'rang' => (int) $row['rang'],
+        'numero' => (int) $row['place'],
+        'niveau' => (int) $row['niveau'],
+        'tribune' => $row['tribune'],
+        'categorie' => $row['categorie_id'],
+        'categorie_libelle' => $row['categorie_libelle'],
+        'prix' => (float) $row['prix'],
+    ];
+}
 
-    $pdo = db();
-    $pdo->beginTransaction();
-    $seats = query(
-        "SELECT r.id, r.bloc, r.rang, r.place, b.categorie_id, t.prix
+// Places bloquées et encore valides de la session, d'un match ou de tous.
+// $lock : à appeler dans une transaction, pour les verrouiller jusqu'au paiement.
+function held_seats(?int $matchId, bool $lock): array
+{
+    $params = [session_id()];
+    $onlyMatch = '';
+    if ($matchId !== null) {
+        $onlyMatch = 'AND r.match_id = ?';
+        $params[] = $matchId;
+    }
+    return query(
+        'SELECT r.id, r.match_id, ' . SEAT_DETAILS_COLUMNS . ',
+                TIMESTAMPDIFF(SECOND, NOW(), r.expire_le) AS reste
          FROM reservations r
-         JOIN blocs b ON b.stade_id = ? AND b.numero = r.bloc
-         JOIN tarifs t ON t.match_id = r.match_id AND t.categorie_id = b.categorie_id
-         WHERE r.match_id = ? AND r.session_id = ? AND r.statut = 'bloque' AND r.expire_le > NOW()
-         FOR UPDATE",
-        [$match['stade_id'], $matchId, session_id()]
+         ' . SEAT_DETAILS_JOINS . "
+         WHERE r.session_id = ? AND r.statut = 'bloque' AND r.expire_le > NOW() $onlyMatch
+         ORDER BY m.coup_envoi, r.match_id, r.bloc, r.rang, r.place" . ($lock ? ' FOR UPDATE' : ''),
+        $params
     )->fetchAll();
+}
 
-    if (!$seats) {
-        $pdo->rollBack();
-        error_response(422, 'Votre panier est vide ou vos places ont expiré.');
+// Le panier, groupé par match : chaque place avec sa tribune, sa catégorie, son prix
+// et le nombre de secondes avant qu'elle soit libérée (expire_dans).
+function route_panier(): void
+{
+    $groups = [];
+    $total = 0.0;
+    $seats = held_seats(null, false);
+    foreach ($seats as $seat) {
+        $id = (int) $seat['match_id'];
+        if (!isset($groups[$id])) {
+            $groups[$id] = ['match' => format_match(find_match($id)), 'places' => [], 'sous_total' => 0.0];
+        }
+        $groups[$id]['places'][] = seat_details($seat) + ['expire_dans' => max(0, (int) $seat['reste'])];
+        $groups[$id]['sous_total'] += (float) $seat['prix'];
+        $total += (float) $seat['prix'];
     }
 
+    json_response(200, [
+        'matchs' => array_values($groups),
+        'nombre_places' => count($seats),
+        'total' => $total,
+        'max_par_match' => MAX_PLACES_BLOQUEES,
+    ]);
+}
+
+// ---------- Commandes (paiement simulé) ----------
+
+// Paie des places bloquées d'un même match : une commande, et les places passent en « vendu ».
+// À appeler dans la transaction qui a verrouillé les places.
+function create_order(int $userId, array $match, array $seats): array
+{
     $total = array_sum(array_map(fn ($s) => (float) $s['prix'], $seats));
     $reference = 'ES-' . strtoupper(bin2hex(random_bytes(4)));
     query(
         'INSERT INTO commandes (reference, utilisateur_id, match_id, total) VALUES (?, ?, ?, ?)',
-        [$reference, $userId, $matchId, $total]
+        [$reference, $userId, (int) $match['id'], $total]
     );
-    $orderId = (int) $pdo->lastInsertId();
+    $orderId = (int) db()->lastInsertId();
 
     $ids = array_column($seats, 'id');
     $marks = implode(',', array_fill(0, count($ids), '?'));
@@ -335,41 +388,91 @@ function route_commander(): void
          WHERE id IN ($marks)",
         array_merge([$orderId, $userId], $ids)
     );
-    $pdo->commit();
 
-    json_response(201, [
+    return [
         'reference' => $reference,
         'match' => format_match($match),
         'total' => $total,
-        'places' => array_map(fn ($s) => [
-            'place' => seat_code($s),
-            'categorie' => $s['categorie_id'],
-            'prix' => (float) $s['prix'],
-        ], $seats),
+        'date' => query('SELECT cree_le FROM commandes WHERE id = ?', [$orderId])->fetchColumn(),
+        'places' => array_map('seat_details', $seats),
+    ];
+}
+
+// Avec match_id : paie les places de ce match (une commande).
+// Sans match_id : paie tout le panier, avec une commande par match.
+function route_commander(): void
+{
+    $userId = require_user();
+    $input = json_input();
+    $matchId = null;
+    if (isset($input['match_id'])) {
+        $matchId = (int) $input['match_id'];
+        find_match($matchId); // 404 si le match n'existe pas
+    }
+
+    $pdo = db();
+    $pdo->beginTransaction();
+    $seats = held_seats($matchId, true);
+    if (!$seats) {
+        $pdo->rollBack();
+        error_response(422, 'Votre panier est vide ou vos places ont expiré.');
+    }
+
+    $byMatch = [];
+    foreach ($seats as $seat) {
+        $byMatch[(int) $seat['match_id']][] = $seat;
+    }
+    $orders = [];
+    foreach ($byMatch as $id => $matchSeats) {
+        $orders[] = create_order($userId, find_match($id), $matchSeats);
+    }
+    $pdo->commit();
+
+    if ($matchId !== null) {
+        json_response(201, $orders[0]);
+    }
+    json_response(201, [
+        'commandes' => $orders,
+        'total' => array_sum(array_column($orders, 'total')),
+        'nombre_places' => count($seats),
     ]);
 }
 
+// Les commandes du compte, des plus récentes aux plus anciennes, avec le détail de chaque place
 function route_commandes(): void
 {
     $userId = require_user();
     $orders = query(
         'SELECT c.id, c.reference, c.match_id, c.total, c.cree_le FROM commandes c
-         WHERE c.utilisateur_id = ? ORDER BY c.cree_le DESC',
+         WHERE c.utilisateur_id = ? ORDER BY c.cree_le DESC, c.id DESC',
         [$userId]
     )->fetchAll();
 
+    $seatsByOrder = [];
+    $seats = query(
+        'SELECT r.commande_id, ' . SEAT_DETAILS_COLUMNS . '
+         FROM reservations r
+         JOIN commandes o ON o.id = r.commande_id
+         ' . SEAT_DETAILS_JOINS . '
+         WHERE o.utilisateur_id = ?
+         ORDER BY r.bloc, r.rang, r.place',
+        [$userId]
+    );
+    foreach ($seats as $seat) {
+        $seatsByOrder[(int) $seat['commande_id']][] = seat_details($seat);
+    }
+
+    $matches = [];
     $result = [];
     foreach ($orders as $order) {
-        $seats = query(
-            'SELECT bloc, rang, place FROM reservations WHERE commande_id = ? ORDER BY bloc, rang, place',
-            [$order['id']]
-        )->fetchAll();
+        $matchId = (int) $order['match_id'];
+        $matches[$matchId] ??= format_match(find_match($matchId));
         $result[] = [
             'reference' => $order['reference'],
-            'match' => format_match(find_match((int) $order['match_id'])),
+            'match' => $matches[$matchId],
             'total' => (float) $order['total'],
             'date' => $order['cree_le'],
-            'places' => array_map('seat_code', $seats),
+            'places' => $seatsByOrder[(int) $order['id']] ?? [],
         ];
     }
     json_response(200, $result);
