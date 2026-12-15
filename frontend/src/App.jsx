@@ -5,33 +5,19 @@ import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import { Stadium } from './stadium/Stadium.jsx'
 import { Lighting } from './stadium/Lighting.jsx'
 import { CameraRig } from './stadium/CameraRig.jsx'
-import { CATEGORIES, INTRO_POSITION, isTaken, STATUS_COLORS } from './stadium/data.js'
+import { CATEGORIES, INTRO_POSITION, isTaken } from './stadium/data.js'
 import { STADIUMS } from './stadium/stadiums.js'
 import { useBilletterie } from './useBilletterie.js'
-import { Countdown } from './components/Countdown.jsx'
-import { formatKickoff, formatPrice, matchName } from './format.js'
+import { MAX_SEATS, SeatChoice } from './components/SeatChoice.jsx'
+import { SeatPanel } from './components/SeatPanel.jsx'
+import { formatKickoff, matchName } from './format.js'
 import { useStoredState, useTitle } from './hooks.js'
+import { findBestSeats } from './seating.js'
+import { useNotices } from './session/contexts.js'
 import './App.css'
 
 // Téléphone ou petit écran : on démarre en mode économie
 const smallDevice = () => window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820
-
-function SeatInfo({ info, price }) {
-  const { seat, block } = info
-  const category = CATEGORIES[block.category]
-  return (
-    <>
-      <h2>{block.label}</h2>
-      <p>
-        Rang {seat.row} · Place {seat.number}
-      </p>
-      <p>
-        <span className="dot" style={{ background: category.color }} />
-        {category.label} · {formatPrice(price)}
-      </p>
-    </>
-  )
-}
 
 // Page du stade : choix du stade et du match, stade 3D, choix des places.
 // Le stade et le match sont dans l'adresse (/?stade=rubis&match=1) ; les réglages d'affichage
@@ -41,32 +27,53 @@ export default function App() {
   const stadium = STADIUMS.find((s) => s.id === params.get('stade')) ?? STADIUMS[0]
   const billetterie = useBilletterie(stadium, Number(params.get('match')) || null)
   const { blocks, categories, cart, match, online } = billetterie
+  const { notify } = useNotices()
   const [hovered, setHovered] = useState(null)
   const [selected, setSelected] = useState(null)
+  const [proposal, setProposal] = useState(null) // meilleures places : { blockId, ids }
   const [night, setNight] = useStoredState('estadioso.nuit', true)
   const [view, setView] = useStoredState('estadioso.vue', 'reelle')
   const [quality, setQuality] = useStoredState('estadioso.qualite', () => (smallDevice() ? 'economie' : 'haute'))
+  const [filter, setFilter] = useStoredState('estadioso.categorie', null)
+  const [count, setCount] = useStoredState('estadioso.nombre', 2)
   const autoAdjusted = useRef(false)
   useTitle(match ? matchName(match) : stadium.name)
 
   const onHover = useCallback((info) => setHovered(info), [])
-  const onSelect = useCallback((info) => setSelected(info), [])
+  const onSelect = useCallback((info) => {
+    setProposal(null)
+    setSelected(info)
+  }, [])
   const priceOf = (category) => categories?.[category]?.prix ?? CATEGORIES[category].price
 
-  function chooseStadium(id) {
+  function backToOverview() {
     setSelected(null)
+    setProposal(null)
+  }
+
+  function chooseStadium(id) {
+    backToOverview()
     setHovered(null)
     setParams({ stade: id }, { replace: true })
   }
 
   function chooseMatch(id) {
-    setSelected(null)
+    backToOverview()
     setParams({ stade: stadium.id, match: String(id) }, { replace: true })
+  }
+
+  function chooseFilter(category) {
+    setFilter(category)
+    setProposal(null)
   }
 
   // Échap : retour à la vue d'ensemble
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && setSelected(null)
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      setSelected(null)
+      setProposal(null)
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -78,7 +85,14 @@ export default function App() {
     const seat = block?.seats.find((s) => s.id === selected.seat.id)
     return seat ? { seat, block } : selected
   }, [selected, blocks])
-  const cartEntry = current && cart.find((c) => c.place === current.seat.id)
+
+  // Les places proposées, dans leur état le plus récent
+  const proposed = useMemo(() => {
+    const block = proposal && blocks.find((b) => b.id === proposal.blockId)
+    if (!block) return null
+    return { block, seats: proposal.ids.map((id) => block.seats.find((s) => s.id === id)).filter(Boolean) }
+  }, [proposal, blocks])
+  const highlighted = useMemo(() => proposal && { blockId: proposal.blockId, ids: new Set(proposal.ids) }, [proposal])
 
   // Places au total et places libres par catégorie, pour la légende
   const stats = useMemo(() => {
@@ -90,6 +104,39 @@ export default function App() {
     }
     return { free, total }
   }, [blocks])
+
+  // N places libres côte à côte, les plus centrées et à mi-hauteur ; vue depuis la première
+  function showBestSeats() {
+    const found = findBestSeats(stadium, blocks, { count, category: filter })
+    if (!found) {
+      const where = filter ? ` en ${CATEGORIES[filter].label}` : ''
+      notify(
+        `Aucun groupe de ${count} places libres côte à côte${where}. Essayez avec moins de places ou une autre catégorie.`,
+        { type: 'info' },
+      )
+      return
+    }
+    setHovered(null)
+    setProposal({ blockId: found.block.id, ids: found.seats.map((s) => s.id) })
+    setSelected({ seat: found.seats[0], block: found.block })
+  }
+
+  async function hold(ids) {
+    // l'API refuserait au-delà de 6 : on prévient avant de bloquer une partie des places
+    if (cart.length + ids.length > MAX_SEATS) {
+      notify(
+        `Vous avez déjà ${cart.length} place${cart.length > 1 ? 's' : ''} pour ce match : ${MAX_SEATS} au maximum par panier.`,
+        { type: 'erreur' },
+      )
+      return
+    }
+    await billetterie.hold(ids)
+  }
+
+  const free = Object.fromEntries(
+    Object.keys(CATEGORIES).map((key) => [key, categories?.[key]?.libres ?? stats.free[key] ?? 0]),
+  )
+  const prices = Object.fromEntries(Object.keys(CATEGORIES).map((key) => [key, priceOf(key)]))
 
   return (
     <main id="contenu" tabIndex={-1} className="app" aria-label="Stade et choix des places">
@@ -110,6 +157,8 @@ export default function App() {
           night={night}
           quality={quality}
           selectedId={selected?.seat.id ?? null}
+          highlighted={highlighted}
+          category={filter}
           focus={selected?.seat.position ?? null}
           onHover={onHover}
           onSelect={onSelect}
@@ -136,10 +185,7 @@ export default function App() {
         {billetterie.matches.length > 0 && (
           <label className="match-picker">
             <span>Match</span>
-            <select
-              value={match?.id ?? ''}
-              onChange={(e) => chooseMatch(Number(e.target.value))}
-            >
+            <select value={match?.id ?? ''} onChange={(e) => chooseMatch(Number(e.target.value))}>
               {billetterie.matches.map((m) => (
                 <option key={m.id} value={m.id}>
                   {matchName(m)} · {formatKickoff(m.coup_envoi)}
@@ -175,75 +221,37 @@ export default function App() {
         )}
       </div>
 
-      <aside className="panel legend">
+      <aside className="panel legend" aria-label="Choix des places">
         <h3>
           {match ? matchName(match) : stadium.name} · {stats.total.toLocaleString('fr-FR')} places
         </h3>
-        <ul>
-          {Object.entries(CATEGORIES).map(([key, category]) => (
-            <li key={key}>
-              <span className="dot" style={{ background: category.color }} />
-              <span className="grow">{category.label}</span>
-              <span>{formatPrice(priceOf(key))}</span>
-              <span className="muted">
-                {(categories?.[key]?.libres ?? stats.free[key] ?? 0).toLocaleString('fr-FR')} libres
-              </span>
-            </li>
-          ))}
-          <li>
-            <span className="dot" style={{ background: STATUS_COLORS.reserved }} />
-            <span className="grow">Déjà prise</span>
-          </li>
-          <li>
-            <span className="dot" style={{ background: STATUS_COLORS.mine }} />
-            <span className="grow">Bloquée pour vous</span>
-            {cart.length > 0 && <span className="muted">{cart.length} dans le panier</span>}
-          </li>
-        </ul>
+        <SeatChoice
+          prices={prices}
+          free={free}
+          filter={filter}
+          onFilter={chooseFilter}
+          count={count}
+          onCount={setCount}
+          onBest={showBestSeats}
+          cartCount={cart.length}
+        />
         {view === 'reelle' && (
           <p className="note">Vue réelle : les sièges ont les couleurs du stade. La vue billetterie montre les catégories.</p>
         )}
       </aside>
 
-      {current ? (
-        <aside className="panel seat">
-          <p className="eyebrow">Vue depuis votre place</p>
-          <SeatInfo info={current} price={priceOf(current.block.category)} />
-          {current.seat.status === 'moi' && cartEntry && (
-            <p className="status mine">
-              Bloquée pour vous · encore <Countdown deadline={cartEntry.deadline} />
-            </p>
-          )}
-          {isTaken(current.seat) && <p className="status reserved">Cette place vient d'être prise.</p>}
-          <p className="muted">Glissez pour regarder autour de vous · Échap pour revenir</p>
-          {online && current.seat.status === 'libre' && (
-            <button type="button" onClick={() => billetterie.hold(current.seat.id)}>
-              Bloquer cette place 10 min
-            </button>
-          )}
-          {online && current.seat.status === 'moi' && (
-            <button type="button" className="secondary" onClick={() => billetterie.release(current.seat.id)}>
-              Libérer la place
-            </button>
-          )}
-          <button type="button" className="secondary" onClick={() => setSelected(null)}>
-            Retour au stade
-          </button>
-        </aside>
-      ) : (
-        hovered && (
-          <aside className="panel seat">
-            <SeatInfo info={hovered} price={priceOf(hovered.block.category)} />
-            <p className={isTaken(hovered.seat) ? 'status reserved' : 'status free'}>
-              {isTaken(hovered.seat)
-                ? 'Déjà prise'
-                : hovered.seat.status === 'moi'
-                  ? 'Bloquée pour vous · cliquez pour la voir'
-                  : 'Libre · cliquez pour voir depuis cette place'}
-            </p>
-          </aside>
-        )
-      )}
+      <SeatPanel
+        current={current}
+        proposed={proposed}
+        hovered={hovered}
+        priceOf={priceOf}
+        cart={cart}
+        online={online}
+        in3d
+        onHold={hold}
+        onRelease={billetterie.release}
+        onBack={backToOverview}
+      />
 
       {!selected && !hovered && (
         <p className="hint">Glissez pour tourner autour du stade · molette pour zoomer · survolez un siège</p>
