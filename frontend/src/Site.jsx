@@ -7,6 +7,7 @@ import { useTitle } from './hooks.js'
 import CartPage from './pages/Cart.jsx'
 import ConfirmationPage from './pages/Confirmation.jsx'
 import LoginPage from './pages/Login.jsx'
+import MyTicketsPage from './pages/MyTickets.jsx'
 import PaymentPage from './pages/Payment.jsx'
 import { AccountProvider } from './session/AccountProvider.jsx'
 import { CartProvider } from './session/CartProvider.jsx'
@@ -83,6 +84,14 @@ export default function Site() {
                 element={
                   <RequireAccount>
                     <ConfirmationPage />
+                  </RequireAccount>
+                }
+              />
+              <Route
+                path="mes-billets"
+                element={
+                  <RequireAccount>
+                    <MyTicketsPage />
                   </RequireAccount>
                 }
               />

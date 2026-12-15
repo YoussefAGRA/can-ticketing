@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { api } from '../api.js'
-import { formatLongDate, formatPrice, matchLink, matchName, placeLabel, plural } from '../format.js'
+import { Ticket } from '../components/Ticket.jsx'
+import { formatLongDate, formatPrice, matchLink, matchName, plural } from '../format.js'
 import { useTitle } from '../hooks.js'
 
 // Commande payée : /confirmation/ES-1A2B3C4D. Juste après un paiement de plusieurs matchs,
@@ -37,11 +38,25 @@ export default function ConfirmationPage() {
         <h1>{justPaid ? 'Paiement simulé réussi' : `Commande ${reference}`}</h1>
         {justPaid && (
           <p className="lead">
-            Démo : aucun paiement réel n'a été effectué. Vos {plural(seats, 'place')}{' '}
-            {seats > 1 ? 'sont réservées' : 'est réservée'} : voici vos e-billets.
+            Démo : aucun paiement réel n'a été effectué.
+            {seats > 0 && ` Vos places sont réservées : voici ${seats > 1 ? `vos ${seats} e-billets` : 'votre e-billet'}.`}
           </p>
         )}
       </div>
+
+      {orders && orders.length > 0 && (
+        <div className="actions no-print confirmation-actions">
+          <button type="button" className="button" onClick={() => window.print()}>
+            Imprimer {seats > 1 ? 'les billets' : 'le billet'}
+          </button>
+          <Link className="button secondary" to="/mes-billets">
+            Mes billets
+          </Link>
+          <Link className="button secondary" to={matchLink(orders[0].match)}>
+            Voir mes places dans le stade
+          </Link>
+        </div>
+      )}
 
       {error && (
         <p className="error-text" role="alert">
@@ -68,27 +83,15 @@ export default function ConfirmationPage() {
               {formatLongDate(order.match.coup_envoi)} · {order.match.stade.nom} · {plural(order.places.length, 'place')} ·{' '}
               {formatPrice(order.total)}
             </p>
-            <ul className="order-places">
-              {order.places.map((p) => (
-                <li key={p.place}>
-                  {placeLabel(p)} · {p.categorie_libelle} · {formatPrice(p.prix)}
-                </li>
-              ))}
-            </ul>
+          </div>
+          <div className="tickets">
+            {order.places.map((p) => (
+              <Ticket key={p.place} order={order} place={p} />
+            ))}
           </div>
         </section>
       ))}
 
-      {orders && orders.length > 0 && (
-        <div className="actions no-print">
-          <Link className="button secondary" to="/mes-billets">
-            Mes billets
-          </Link>
-          <Link className="button secondary" to={matchLink(orders[0].match)}>
-            Voir mes places dans le stade
-          </Link>
-        </div>
-      )}
     </main>
   )
 }

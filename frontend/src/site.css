@@ -569,10 +569,194 @@
   font-size: 14px;
 }
 
-.order-places {
-  margin: 10px 0 0;
-  padding-left: 18px;
+.confirmation-actions {
+  margin: 0 0 22px;
+}
+
+/* ---------- E-billets ---------- */
+
+.tickets {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  max-width: 760px;
+  border-radius: 14px;
+  border-left: 10px solid var(--category);
+  background: #fbfaf7;
+  color: #121826;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.ticket-main {
+  padding: 16px 20px;
+}
+
+.ticket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+}
+
+.ticket-brand {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #4b5563;
+}
+
+.ticket-category {
+  padding: 3px 10px;
+  border: 2px solid var(--category);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.ticket-match {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.team {
+  border-bottom: 4px solid var(--team);
+}
+
+.ticket-when {
+  margin: 0 0 12px;
   font-size: 14px;
+  color: #374151;
+}
+
+.ticket-when strong {
+  color: #121826;
+}
+
+.ticket-seat {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: start;
+  gap: 4px 22px;
+  margin: 0 0 12px;
+}
+
+.ticket-seat dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.ticket-seat dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.ticket-foot {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 13px;
+  color: #374151;
+}
+
+.ticket-stub {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 14px;
+  border-left: 2px dashed #c7cbd1;
+  text-align: center;
+}
+
+.qr-code {
+  display: block;
+}
+
+.ticket-code {
+  margin: 0;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ticket-demo {
+  margin: 0;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* ---------- Mes billets ---------- */
+
+.order-card {
+  margin-bottom: 16px;
+}
+
+.order-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+.order-card-head h2 {
+  margin: 0 0 2px;
+}
+
+.order-card-head p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.order-ref {
+  text-align: right;
+}
+
+.order-lines {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  list-style: none;
+  font-size: 14px;
+}
+
+.order-lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 100px;
+  gap: 4px 12px;
+}
+
+.order-lines strong {
+  text-align: right;
+}
+
+.order-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.order-card-foot p {
+  margin: 0;
 }
 
 /* ---------- Téléphones ---------- */
@@ -618,6 +802,32 @@
     grid-template-columns: 1fr auto;
   }
 
+  .ticket {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-seat {
+    grid-template-columns: repeat(3, auto);
+    gap: 6px 18px;
+  }
+
+  .ticket-stub {
+    border-left: 0;
+    border-top: 2px dashed #c7cbd1;
+  }
+
+  .order-ref {
+    text-align: left;
+  }
+
+  .order-lines li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .order-lines li > span:first-child {
+    grid-column: 1 / -1;
+  }
+
   .recap-place {
     grid-column: 1 / -1;
   }
@@ -654,5 +864,66 @@
 
   .cart-total .button {
     width: 100%;
+  }
+}
+
+/* ---------- Impression : seulement les billets, en noir sur blanc ---------- */
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .site-header,
+  .notices,
+  .skip-link,
+  .no-print {
+    display: none !important;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .card {
+    border: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .order-head {
+    margin-bottom: 4mm;
+  }
+
+  .order-head .muted {
+    opacity: 1;
+    color: #333;
+  }
+
+  .tickets {
+    display: block;
+  }
+
+  .ticket {
+    max-width: none;
+    margin: 0 0 8mm;
+    border: 1px solid #000;
+    border-left: 8mm solid var(--category);
+    background: #fff;
+    box-shadow: none;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .ticket-stub {
+    border-left: 1px dashed #000;
   }
 }
