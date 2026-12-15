@@ -1,10 +1,13 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Link, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { Header } from './components/Header.jsx'
+import { RequireAccount } from './components/RequireAccount.jsx'
 import { Notices } from './components/Notices.jsx'
 import { useTitle } from './hooks.js'
 import CartPage from './pages/Cart.jsx'
+import ConfirmationPage from './pages/Confirmation.jsx'
 import LoginPage from './pages/Login.jsx'
+import PaymentPage from './pages/Payment.jsx'
 import { AccountProvider } from './session/AccountProvider.jsx'
 import { CartProvider } from './session/CartProvider.jsx'
 import { NoticesProvider } from './session/NoticesProvider.jsx'
@@ -67,6 +70,22 @@ export default function Site() {
               <Route index element={<StadiumPage />} />
               <Route path="panier" element={<CartPage />} />
               <Route path="connexion" element={<LoginPage />} />
+              <Route
+                path="paiement"
+                element={
+                  <RequireAccount>
+                    <PaymentPage />
+                  </RequireAccount>
+                }
+              />
+              <Route
+                path="confirmation/:reference"
+                element={
+                  <RequireAccount>
+                    <ConfirmationPage />
+                  </RequireAccount>
+                }
+              />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

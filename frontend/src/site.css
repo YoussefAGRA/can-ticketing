@@ -450,6 +450,131 @@
   font-size: 13px;
 }
 
+/* ---------- Paiement simulé ---------- */
+
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border: 2px solid #f2c14e;
+  border-radius: 12px;
+  background: rgba(242, 193, 78, 0.14);
+}
+
+.demo-banner strong {
+  font-size: 18px;
+  color: #ffd97a;
+}
+
+.recap h2 {
+  margin: 0 0 12px;
+}
+
+.recap-match + .recap-match {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.recap-match h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.recap-match > p {
+  margin: 2px 0 8px;
+  font-size: 14px;
+}
+
+.recap-lines {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.recap-lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 90px 100px;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.recap-price {
+  text-align: right;
+}
+
+.recap-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 14px 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.recap-total strong {
+  font-size: 22px;
+}
+
+.recap a {
+  color: #fff;
+}
+
+.pay-form {
+  margin-top: 16px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #ff7a1a;
+}
+
+.check + .field-hint {
+  margin: 6px 0 0 32px;
+}
+
+.pay-button {
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* ---------- Commandes ---------- */
+
+.order {
+  margin-bottom: 20px;
+}
+
+.order-head h2 {
+  margin: 0 0 4px;
+}
+
+.order-head p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.order-places {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
 /* ---------- Téléphones ---------- */
 
 @media (max-width: 640px) {
@@ -487,6 +612,14 @@
 
   .auth-grid {
     grid-template-columns: 1fr;
+  }
+
+  .recap-lines li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .recap-place {
+    grid-column: 1 / -1;
   }
 
   /* une ligne du panier sur deux rangées : la place, puis catégorie, prix, minuteur et Retirer */
