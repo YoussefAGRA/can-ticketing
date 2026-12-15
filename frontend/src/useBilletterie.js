@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
+import { useCart, useNotices } from './session/contexts.js'
 import { applySeatState, buildBlocks, simulateSales } from './stadium/data.js'
 
 const REFRESH_MS = 15000 // l'état des places est relu toutes les 15 secondes
 
-// Données de billetterie d'un stade : matchs, places prises, panier.
+// Données de billetterie d'un stade : matchs, places prises, places bloquées pour ce match.
+// chosenId : le match demandé (sinon le premier match du stade).
 // Si l'API ne répond pas, on passe en mode démo hors ligne avec des ventes simulées.
-export function useBilletterie(stadium) {
+export function useBilletterie(stadium, chosenId) {
+  const cartContext = useCart()
+  const { notify } = useNotices()
   const [online, setOnline] = useState(null) // null : on ne sait pas encore
   const [matches, setMatches] = useState([])
-  const [chosenId, setChosenId] = useState(null)
   const [detail, setDetail] = useState(null)
   const [etat, setEtat] = useState(null)
-  const [cart, setCart] = useState([]) // [{ place, deadline }]
-  const [message, setMessage] = useState(null)
+  const [cart, setCart] = useState([]) // [{ place, deadline }] pour ce match
   const lastEtat = useRef('')
 
   useEffect(() => {
@@ -53,6 +55,14 @@ export function useBilletterie(stadium) {
     }
   }, [matchId, refresh])
 
+  // une place du panier a expiré : le stade est relu tout de suite (elle redevient libre)
+  const { expirations } = cartContext
+  useEffect(() => {
+    if (!expirations) return undefined
+    const timer = setTimeout(() => refresh().catch(() => {}), 1500)
+    return () => clearTimeout(timer)
+  }, [expirations, refresh])
+
   const baseBlocks = useMemo(() => buildBlocks(stadium), [stadium])
   const blocks = useMemo(() => {
     if (online === false) return simulateSales(baseBlocks)
@@ -61,33 +71,44 @@ export function useBilletterie(stadium) {
     return applySeatState(baseBlocks, etat)
   }, [online, baseBlocks, etat, detail, stadium])
 
-  const flash = useCallback((text) => {
-    setMessage(text)
-    setTimeout(() => setMessage(null), 4000)
-  }, [])
+  const refreshCart = cartContext.refresh
 
+  // Ajoute des places au panier (blocage 10 min). Tout ou rien : si une place est refusée,
+  // celles qui venaient d'être bloquées sont libérées. Renvoie true si tout est bloqué.
   const hold = useCallback(
-    async (place) => {
+    async (places) => {
+      const list = Array.isArray(places) ? places : [places]
+      const done = []
+      let ok = true
       try {
-        await api.bloquer(matchId, place)
+        for (const place of list) {
+          await api.bloquer(matchId, place)
+          done.push(place)
+        }
+        notify(
+          list.length === 1
+            ? `Place ${list[0]} ajoutée au panier : elle vous est réservée 10 minutes.`
+            : `${list.length} places ajoutées au panier : elles vous sont réservées 10 minutes.`,
+          { type: 'succes', link: { to: '/panier', label: 'Voir le panier' } },
+        )
       } catch (error) {
-        flash(error.message)
+        ok = false
+        await Promise.all(done.map((place) => api.liberer(matchId, place).catch(() => {})))
+        notify(done.length ? `${error.message} Aucune des places n'a été gardée.` : error.message, { type: 'erreur' })
       }
-      await refresh().catch(() => {})
+      await Promise.all([refresh().catch(() => {}), refreshCart()])
+      return ok
     },
-    [matchId, refresh, flash],
+    [matchId, refresh, refreshCart, notify],
   )
 
+  const removeFromCart = cartContext.remove
   const release = useCallback(
     async (place) => {
-      try {
-        await api.liberer(matchId, place)
-      } catch (error) {
-        flash(error.message)
-      }
+      await removeFromCart(matchId, place)
       await refresh().catch(() => {})
     },
-    [matchId, refresh, flash],
+    [matchId, refresh, removeFromCart],
   )
 
   // prix et places libres par catégorie, quand l'API les donne
@@ -100,12 +121,10 @@ export function useBilletterie(stadium) {
     online,
     matches: stadiumMatches,
     match,
-    chooseMatch: setChosenId,
     blocks,
     categories,
     cart,
     hold,
     release,
-    message,
   }
 }

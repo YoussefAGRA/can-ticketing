@@ -24,11 +24,14 @@ export const api = {
   places: (id) => request(`/matchs/${id}/places`),
   bloquer: (id, place) => request(`/matchs/${id}/blocages`, { method: 'POST', body: { place } }),
   liberer: (id, place) => request(`/matchs/${id}/blocages/${encodeURIComponent(place)}`, { method: 'DELETE' }),
+  panier: () => request('/panier'),
   moi: () => request('/auth/moi'),
   inscription: (nom, email, motDePasse) =>
     request('/auth/inscription', { method: 'POST', body: { nom, email, mot_de_passe: motDePasse } }),
   connexion: (email, motDePasse) => request('/auth/connexion', { method: 'POST', body: { email, mot_de_passe: motDePasse } }),
   deconnexion: () => request('/auth/deconnexion', { method: 'POST' }),
   commander: (matchId) => request('/commandes', { method: 'POST', body: { match_id: matchId } }),
+  // tout le panier, une commande par match
+  payerPanier: () => request('/commandes', { method: 'POST', body: {} }),
   commandes: () => request('/commandes'),
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import { Stadium } from './stadium/Stadium.jsx'
@@ -7,35 +8,13 @@ import { CameraRig } from './stadium/CameraRig.jsx'
 import { CATEGORIES, INTRO_POSITION, isTaken, STATUS_COLORS } from './stadium/data.js'
 import { STADIUMS } from './stadium/stadiums.js'
 import { useBilletterie } from './useBilletterie.js'
+import { Countdown } from './components/Countdown.jsx'
+import { formatKickoff, formatPrice, matchName } from './format.js'
+import { useStoredState, useTitle } from './hooks.js'
 import './App.css'
-
-const formatPrice = (amount) => `${new Intl.NumberFormat('fr-FR').format(amount)} MAD`
-const formatKickoff = (text) =>
-  new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(text.replace(' ', 'T')))
-const matchName = (m) => `${m.domicile.nom} – ${m.exterieur.nom}`
 
 // Téléphone ou petit écran : on démarre en mode économie
 const smallDevice = () => window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820
-
-function Countdown({ deadline }) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [])
-  const seconds = Math.max(0, Math.round((deadline - now) / 1000))
-  return (
-    <>
-      {Math.floor(seconds / 60)} min {String(seconds % 60).padStart(2, '0')} s
-    </>
-  )
-}
 
 function SeatInfo({ info, price }) {
   const { seat, block } = info
@@ -54,17 +33,21 @@ function SeatInfo({ info, price }) {
   )
 }
 
+// Page du stade : choix du stade et du match, stade 3D, choix des places.
+// Le stade et le match sont dans l'adresse (/?stade=rubis&match=1) ; les réglages d'affichage
+// sont gardés le temps de l'onglet, pour les retrouver en revenant du panier.
 export default function App() {
-  const [stadiumId, setStadiumId] = useState(STADIUMS[0].id)
-  const stadium = STADIUMS.find((s) => s.id === stadiumId)
-  const billetterie = useBilletterie(stadium)
+  const [params, setParams] = useSearchParams()
+  const stadium = STADIUMS.find((s) => s.id === params.get('stade')) ?? STADIUMS[0]
+  const billetterie = useBilletterie(stadium, Number(params.get('match')) || null)
   const { blocks, categories, cart, match, online } = billetterie
   const [hovered, setHovered] = useState(null)
   const [selected, setSelected] = useState(null)
-  const [night, setNight] = useState(true)
-  const [view, setView] = useState('reelle')
-  const [quality, setQuality] = useState(() => (smallDevice() ? 'economie' : 'haute'))
+  const [night, setNight] = useStoredState('estadioso.nuit', true)
+  const [view, setView] = useStoredState('estadioso.vue', 'reelle')
+  const [quality, setQuality] = useStoredState('estadioso.qualite', () => (smallDevice() ? 'economie' : 'haute'))
   const autoAdjusted = useRef(false)
+  useTitle(match ? matchName(match) : stadium.name)
 
   const onHover = useCallback((info) => setHovered(info), [])
   const onSelect = useCallback((info) => setSelected(info), [])
@@ -73,7 +56,12 @@ export default function App() {
   function chooseStadium(id) {
     setSelected(null)
     setHovered(null)
-    setStadiumId(id)
+    setParams({ stade: id }, { replace: true })
+  }
+
+  function chooseMatch(id) {
+    setSelected(null)
+    setParams({ stade: stadium.id, match: String(id) }, { replace: true })
   }
 
   // Échap : retour à la vue d'ensemble
@@ -104,7 +92,7 @@ export default function App() {
   }, [blocks])
 
   return (
-    <div className="app">
+    <main id="contenu" tabIndex={-1} className="app" aria-label="Stade et choix des places">
       <Canvas shadows camera={{ position: INTRO_POSITION, fov: 45, near: 0.1, far: 3000 }} dpr={quality === 'haute' ? [1, 1.5] : 1}>
         {/* si l'appareil peine, on passe tout seul en mode économie (une seule fois) */}
         <PerformanceMonitor
@@ -130,10 +118,7 @@ export default function App() {
         <CameraRig key={stadium.id} seat={selected?.seat.position ?? null} overview={stadium.overview} />
       </Canvas>
 
-      <header className="topbar">
-        <div className="brand">
-          ESTADIOSO <span>Prototype 3D</span>
-        </div>
+      <div className="topbar">
         <nav className="stadiums" aria-label="Choisir le stade">
           {STADIUMS.map((s) => (
             <button
@@ -153,10 +138,7 @@ export default function App() {
             <span>Match</span>
             <select
               value={match?.id ?? ''}
-              onChange={(e) => {
-                setSelected(null)
-                billetterie.chooseMatch(Number(e.target.value))
-              }}
+              onChange={(e) => chooseMatch(Number(e.target.value))}
             >
               {billetterie.matches.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -191,7 +173,7 @@ export default function App() {
             Mode démo hors ligne : l'API ne répond pas, les places vendues sont simulées.
           </p>
         )}
-      </header>
+      </div>
 
       <aside className="panel legend">
         <h3>
@@ -263,15 +245,9 @@ export default function App() {
         )
       )}
 
-      {billetterie.message && (
-        <p className="toast" role="alert">
-          {billetterie.message}
-        </p>
-      )}
-
       {!selected && !hovered && (
         <p className="hint">Glissez pour tourner autour du stade · molette pour zoomer · survolez un siège</p>
       )}
-    </div>
+    </main>
   )
 }
