@@ -3,6 +3,7 @@ import { Link, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { Header } from './components/Header.jsx'
 import { Notices } from './components/Notices.jsx'
 import { useTitle } from './hooks.js'
+import CartPage from './pages/Cart.jsx'
 import { AccountProvider } from './session/AccountProvider.jsx'
 import { CartProvider } from './session/CartProvider.jsx'
 import { NoticesProvider } from './session/NoticesProvider.jsx'
@@ -63,6 +64,7 @@ export default function Site() {
           <Routes>
             <Route element={<Layout />}>
               <Route index element={<StadiumPage />} />
+              <Route path="panier" element={<CartPage />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

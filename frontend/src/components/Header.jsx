@@ -54,7 +54,7 @@ export function Header() {
                 {cart.count}
               </span>
               <span className="sr-only">
-                , {cart.count} {cart.count > 1 ? 'places' : 'place'}, la première expire dans
+                {` : ${cart.count} ${cart.count > 1 ? 'places' : 'place'}, la première expire dans`}
               </span>
               <span className="timer">
                 <Countdown deadline={cart.nextDeadline} short />

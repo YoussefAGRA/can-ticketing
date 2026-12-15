@@ -282,6 +282,119 @@
   font-size: 14px;
 }
 
+/* ---------- Panier ---------- */
+
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.muted {
+  opacity: 0.65;
+}
+
+.empty p {
+  margin: 0 0 8px;
+}
+
+.empty .button {
+  margin-top: 8px;
+}
+
+.cart-group {
+  margin-bottom: 16px;
+}
+
+.group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.group-head h2 {
+  margin: 0 0 2px;
+}
+
+.group-head p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.cart-lines {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px 110px 100px auto;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 15px;
+}
+
+.line-place {
+  display: grid;
+}
+
+.line-place span {
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+.line-price {
+  font-weight: 700;
+  text-align: right;
+}
+
+.time-left {
+  font-variant-numeric: tabular-nums;
+  color: #22d3ee;
+  text-align: right;
+}
+
+.time-left.urgent {
+  color: #ffb36b;
+  font-weight: 700;
+}
+
+.subtotal {
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: right;
+}
+
+.cart-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  border-color: rgba(255, 122, 26, 0.6);
+}
+
+.cart-total p {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+  font-size: 16px;
+}
+
+.cart-total strong {
+  font-size: 24px;
+}
+
 /* ---------- Téléphones ---------- */
 
 @media (max-width: 640px) {
@@ -315,5 +428,39 @@
 
   .page h1 {
     font-size: 25px;
+  }
+
+  /* une ligne du panier sur deux rangées : la place, puis catégorie, prix, minuteur et Retirer */
+  .cart-line {
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas:
+      'place place place'
+      'category price price'
+      'time time remove';
+  }
+
+  .line-place {
+    grid-area: place;
+  }
+
+  .line-category {
+    grid-area: category;
+  }
+
+  .line-price {
+    grid-area: price;
+  }
+
+  .time-left {
+    grid-area: time;
+    text-align: left;
+  }
+
+  .cart-line .button {
+    grid-area: remove;
+  }
+
+  .cart-total .button {
+    width: 100%;
   }
 }
